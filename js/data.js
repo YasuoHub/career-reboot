@@ -92,7 +92,7 @@ const QUESTIONS = [
       { t: '3 千 – 5 千', add: { floor: 5000 } },
       { t: '5 千 – 8 千', add: { floor: 8000 } },
       { t: '8 千 – 1 万 2', add: { floor: 12000 } },
-      { t: '1 万 2 以上，或只要是我热爱的', add: { floor: 18000 } },
+      { t: '1 万 2 以上', add: { floor: 12000 } },
     ],
   },
   {
@@ -168,7 +168,7 @@ const QUESTIONS = [
   {
     id: 'q13',
     tag: '底子',
-    text: '换赛道时能带走的手艺，勾上你会的——',
+    text: '过去实际用过哪些技能？可多选（自评不代表熟练度）',
     multi: true,
     opts: [
       { t: 'Excel / 数据处理', add: { sk: 'data' } },
@@ -215,7 +215,7 @@ const QUESTIONS = [
     id: 'q15',
     tag: '期待',
     text: '打算在哪片地面上重启？选具体城市，可以多选',
-    hint: '最多选 5 个；推荐会按城市能级修正薪资，并结合本地产业给具体岗位。',
+    hint: '最多选 5 个；薪资按城市能级估算，不是当地实时招聘报价。',
     city: true,
   },
   {
@@ -230,14 +230,23 @@ const QUESTIONS = [
       { t: '不想投钱，只想先找份工作 / 接单', add: { capital: 0, selfBiz: false } },
     ],
   },
-  /* ---- q17 性别：写入 profile.gender，用于匹配角色头像男女双版 ---- */
   {
-    id: 'q17',
-    tag: '来路',
-    text: '最后给自己贴个标签，你认可是——',
+    id: 'q17', tag: '不可接受', multi: true,
+    text: '哪些是不能放宽的条件？可多选',
     opts: [
-      { t: '男', add: { gender: '男' } },
-      { t: '女', add: { gender: '女' } },
+      { t: '不能倒班', value: 'night' },
+      { t: '不能外勤跑动', value: 'field' },
+      { t: '不能做高体力工作', value: 'physical' },
+      { t: '估算收入下沿也不能低于我的底线', value: 'income' },
+      { t: '以上都不是硬性限制', value: '' },
+    ],
+  },
+  {
+    id: 'q18', tag: '准入', multi: true,
+    text: '下面的证书，你目前持有哪些有效证件？',
+    opts: [
+      ...['护士执业资格','验光员证','药店营业员证','C1 驾照','B2/A2 驾照','母婴护理证','育婴师证','养老护理员证','美发师证','低压电工证','农机驾驶证','焊工证','健康证','叉车证','电梯作业证','安全员证','无人机执照'].map(value => ({ t: value, value })),
+      { t: '以上都没有 / 尚未确认', value: '' },
     ],
   },
 ];
@@ -456,4 +465,4 @@ Object.entries(EXTRA_CASES).forEach(([k, v]) => {
   if (CASE_STORIES[k]) CASE_STORIES[k].push(v);
 });
 
-window.RB_DATA = { QUESTIONS, AXES, AXES_MAX, ARCHETYPES, SKILLS, SKILL_AXIS, AGE_BANDS, EDU_RANK_LABEL, CLASSIFY_DIM, CASE_STORIES };
+window.RB_DATA = { QUESTIONS, DIAGNOSTIC_QUESTIONS: QUESTIONS.filter(q => !['q3', 'q4', 'q5', 'q8'].includes(q.id)), AXES, AXES_MAX, ARCHETYPES, SKILLS, SKILL_AXIS, AGE_BANDS, EDU_RANK_LABEL, CLASSIFY_DIM, CASE_STORIES };

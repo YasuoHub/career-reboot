@@ -7,7 +7,7 @@
 (() => {
   const $ = s => document.querySelector(s);
   const R = window.RB_DATA;
-  const { QUESTIONS, AXES, AXES_MAX, ARCHETYPES, SKILLS, SKILL_AXIS, CLASSIFY_DIM } = R;
+  const { DIAGNOSTIC_QUESTIONS: QUESTIONS, AXES, AXES_MAX, ARCHETYPES, SKILLS, SKILL_AXIS, CLASSIFY_DIM } = R;
   const skillLabel = id => (SKILLS.find(s => s.id === id) || {}).label || id;
   const EDU_LABEL = { 1: '中专/高中', 2: '大专', 3: '本科', 4: '硕士+' };
 
@@ -17,7 +17,8 @@
   const LAZY_SCRIPTS = {
     cities: './js/cities.js?v=1',
     jobs: './js/jobs.js?v=1',
-    report: './js/report.js?v=8',
+    report: './js/report.js?v=9',
+    action: './js/action-kit.js?v=1',
     poster: './js/poster.js?v=40',
     htmlToImage: './js/vendor/html-to-image.min.js?v=1',
   };
@@ -38,7 +39,7 @@
   }
   const ensureData = () => Promise.all([loadScript('cities'), loadScript('jobs')]);
   const ensurePoster = () => (window.RB_Poster ? Promise.resolve() : loadScript('poster'));
-  const ensureReport = () => (window.RB_Report ? Promise.resolve() : loadScript('report'));
+  const ensureReport = () => Promise.all([window.RB_Report ? Promise.resolve() : loadScript('report'), loadScript('action')]);
   const ensureHtmlToImage = () => (window.htmlToImage ? Promise.resolve() : loadScript('htmlToImage'));
   function prefetchLazy() {
     const warm = () => ensureData().catch(() => {});
@@ -69,6 +70,20 @@
   setTimeout(hideLoader, 4000);
 
   const screens = { cover: $('#sc-cover'), quiz: $('#sc-quiz'), computing: $('#sc-computing'), result: $('#sc-result'), report: $('#sc-report') };
+
+  const previewScreen = document.createElement('section');
+  previewScreen.id = 'sc-preview';
+  previewScreen.className = 'screen';
+  previewScreen.setAttribute('aria-label', '经历与行动包预览');
+  $('#app').appendChild(previewScreen);
+  screens.preview = previewScreen;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const entry = new URLSearchParams(location.search);
+  const rawSource = entry.get('utm_source') || entry.get('source') || 'direct';
+  const source = entry.has('utm_source') || entry.has('source')
+    ? (['wechat', 'xiaohongshu', 'search', 'guide', 'direct'].includes(rawSource) ? rawSource : 'other')
+    : (sessionStorage.getItem('rb_source') || 'direct');
+  sessionStorage.setItem('rb_source', source);
 
   /* ---------- 支付订单兜底（Cookie + localStorage 双写）
      Safari 从支付宝返回时可能是新标签，无痕模式/存储清理会让 localStorage 为空；
@@ -101,7 +116,14 @@
     get total() { const v = parseInt(localStorage.getItem('rb_total') || '', 10); return Number.isFinite(v) && v > 0 ? v : null; },
     bumpTotal() { const v = this.total; if (v) localStorage.setItem('rb_total', String(v + 1)); },
     /* 存完整结果，支付回跳/刷新后可恢复并生成深度报告 */
-    saveLast(r) { try { localStorage.setItem('rb_last', JSON.stringify(r)); } catch (_) {} },
+    saveLast(r) {
+      try {
+        const previous = JSON.parse(localStorage.getItem('rb_last'));
+        if (r.version === 2 && previous && previous.version !== 2) localStorage.setItem('rb_legacy_last', JSON.stringify(previous));
+        localStorage.setItem('rb_last', JSON.stringify(r));
+      } catch (_) {}
+    },
+    getLegacy() { try { return JSON.parse(localStorage.getItem('rb_legacy_last')); } catch (_) { return null; } },
     getLast() {
       try {
         const r = JSON.parse(localStorage.getItem('rb_last'));
@@ -139,7 +161,7 @@
     /* v3 清理：旧版原型键名不再兼容，强制清空防 undefined */
     purgeLegacy() { localStorage.removeItem('rb_last'); },
   };
-  let answers = {}, result = null;
+  let answers = {}, result = null, candidateScope = 'office';
   const multiDraft = {};
   const cityDraft = {};
   let currentQi = 0;
@@ -183,7 +205,7 @@
   function track(name, params = {}) {
     try {
       window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: name, ...params });
+      window.dataLayer.push({ event: name, source, product_version: 'action-v1', ...params });
     } catch (_) { /* 统计失败不影响业务 */ }
   }
 
@@ -193,7 +215,7 @@
     if (last && ARCHETYPES[last.archetype]) {
       lastEl.hidden = false;
       lastEl.classList.add('clickable');
-      $('#cover-last-name').textContent = ARCHETYPES[last.archetype].cn;
+      $('#cover-last-name').textContent = last.action ? '继续我的方向与经历' : '查看上次的候选方向';
     } else { lastEl.hidden = true; }
   }
 
@@ -327,6 +349,7 @@
         }));
       $('#btn-multi').addEventListener('click', () => {
         if (!draft.size) { toast('至少勾一项，不然没法给你校准'); return; }
+        if ((q.id === 'q17' || q.id === 'q18') && draft.size > 1 && [...draft].some(i => q.opts[i].value === '')) { toast('“以上都没有”不能和具体选项同时选择'); return; }
         answers[q.id] = [...draft]; delete multiDraft[q.id]; store.bumpTotal(); goNextQ();
       });
     } else {
@@ -375,10 +398,12 @@
       modes: [], risk: 0, floor: 0, hours: 1,
       ageBand: 2, eduRank: 2, industry: '其他', health: 2,
       skills: [], pref: '坐班', cities: [], cityTier: '不限', cityNames: [], gender: '',
-      stage: '', capital: 0, selfBiz: false,
+      stage: '', capital: 0, selfBiz: false, exclusions: [], certificates: [],
     };
     QUESTIONS.forEach(q => {
       if (q.city) { const arr = answers[q.id]; profile.cities = Array.isArray(arr) ? arr.slice() : []; return; }
+      if (q.id === 'q17') { profile.exclusions = (answers[q.id] || []).map(i => q.opts[i].value).filter(Boolean); return; }
+      if (q.id === 'q18') { profile.certificates = (answers[q.id] || []).map(i => q.opts[i].value).filter(Boolean); return; }
       if (q.multi) { (answers[q.id] || []).forEach(i => { const o = q.opts[i]; if (o && o.add && o.add.sk && !profile.skills.includes(o.add.sk)) profile.skills.push(o.add.sk); }); return; }
       const o = q.opts[answers[q.id]]; if (!o) return;
       if (o.m) profile.modes.push(...o.m);
@@ -425,16 +450,16 @@
       { name: '重启紧迫度', pct: ({ mode_urgent: 88, mode_gap: 68, mode_in: 40, mode_blur: 55, mode_fresh: 72 })[profile.modes[0]] ?? 50 },
     ];
 
-    // ---- 硬过滤：学历 / 健康；收入与形态改为软惩罚，保证三维度都有候选 ----
-    const pool = JOBS.filter(c => (c.arcs[archetypeId] || 0) > 0);
-    const passEdu = c => profile.eduRank >= c.req.edu;
-    const passHealth = c => !((profile.health >= 3 && c.req.phys) || (profile.health === 4 && c.req.pat === '倒班'));
-    let cand = pool.filter(c => passEdu(c) && passHealth(c));
-    if (cand.length < 3) cand = pool.filter(passHealth);
-    if (cand.length < 3) cand = pool.slice();
+    // 显式约束不降级；人格只作辅助，不限制候选池。证书信息仍需核对实际招聘要求。
+    const cand = JOBS.filter(c => (candidateScope === 'all' || ['3-001', '3-002', '3-003', '3-005', '3-006', '2-028'].includes(c.id))
+      && profile.eduRank >= c.req.edu
+      && !(profile.health >= 3 && c.req.phys)
+      && !(profile.health === 4 && c.req.pat === '倒班')
+      && c.req.cert.every(cert => profile.certificates.includes(cert))
+      && !(profile.exclusions.includes('night') && c.req.pat === '倒班')
+      && !(profile.exclusions.includes('field') && c.req.pat === '外勤')
+      && !(profile.exclusions.includes('physical') && c.req.phys));
 
-    const userVec = {}; AXES.forEach(a => userVec[a.key] = norm[a.key]);
-    const cosSim = (v1, v2) => { let dot = 0, n1 = 0, n2 = 0; for (const k in v1) { dot += v1[k] * (v2[k] || 0); n1 += v1[k] ** 2; n2 += (v2[k] || 0) ** 2; } return n1 && n2 ? dot / (Math.sqrt(n1) * Math.sqrt(n2)) : 0; };
     const hitN = cs => profile.skills.filter(s => cs.includes(s)).length;
 
     const resolveL4 = c => {
@@ -475,17 +500,11 @@
         : 40);
       const t = (c.tr || []).find(([ind]) => ind === profile.industry);
       const f2 = freshLike ? 50 : Math.round((t ? t[1] : 0.35) * 100);
-      const cv = {}; cs.forEach(s => { const ax = SKILL_AXIS[s]; if (ax) Object.entries(ax).forEach(([k, v]) => (cv[k] = (cv[k] || 0) + v)); });
-      const f3 = Math.round(cosSim(userVec, cv) * 100);
-      let f4 = Math.log(1 + c.mkt.g) / Math.log(61) * 60;
-      if (c.mkt.c < 20) f4 += 20; if (c.mkt.c > 150) f4 -= 25; if (c.mkt.shortage) f4 += 10;
-      f4 = Math.round(Math.max(0, Math.min(90, f4)) / 90 * 100);
       const weeks = 4 + (cs.length - hitN(cs)) * 5 + Math.max(0, c.req.edu - profile.eduRank) * 6;
       const cap = profile.hours === 0 ? 95 : profile.hours === 1 ? 72 : 45;
       const f5 = Math.round(cap * Math.exp(-weeks / 18));
       const cityFit = cityFitOf(c);
-      const arcFit = Math.min(100, Math.round((c.arcs[archetypeId] || 0) * 10));
-      const base = Math.round(f1 * .26 + f2 * .16 + f3 * .14 + f4 * .18 + f5 * .10 + cityFit * .08 + arcFit * .08);
+      const base = Math.round(f1 * .40 + f2 * .30 + f5 * .20 + cityFit * .10);
       const l4 = resolveL4(c);
       const salLo = l4.salRange[0], salHi = l4.salRange[1];
       const floorK = profile.floor / 1000;
@@ -500,84 +519,66 @@
       if (profile.ageBand >= 5 && c.req.phys) agePenalty -= 4;
 
       const steady = Math.round(base * .50 + c.tracks.steady * 10 * .25
-        + (c.entry ? 3 : 0) + (c.mkt.shortage ? 4 : 0)
+        + (c.entry ? 3 : 0)
         + (c.req.pat === profile.pref ? 3 : 0)
         + (underFloor ? -6 : 2) + patternPenalty + agePenalty);
       const growth = Math.round(base * .42 + c.tracks.growth * 10 * .30
-        + f2 * .10 + f5 * .08 + (c.mkt.g >= 25 ? 3 : 0)
+        + f2 * .10 + f5 * .08
         + (c.promote ? 3 : 0) + patternPenalty + agePenalty);
       const ceiling = Math.round(base * .38 + c.tracks.ceiling * 10 * .32
         + Math.min(10, salHi / 2.5) * 10 * .20 + (c.self ? 4 : 0)
-        + (c.mkt.g >= 25 ? 2 : 0) + (underFloor ? 0 : 1)
+        + (underFloor ? 0 : 1)
         + (l4.rank >= 3 ? 1 : 0) - capGap * 6 + patternPenalty + agePenalty);
 
       return {
         ...c,
         _base: base,
         _dim: { steady, growth, ceiling },
-        metrics: { f1, f2, f3, f4, f5, cityFit, arcFit, base, weeks, underFloor, salLo, salHi, hitList, l4, capGap, patternPenalty },
+        metrics: { f1, f2, f5, cityFit, base, weeks, underFloor, salLo, salHi, hitList, l4, capGap, patternPenalty },
         l4Title: l4.title, cityLabel: l4.cityLabel, org: l4.org,
         salRange: l4.salRange, sal: l4.salText,
         scoreNum: Math.max(0, Math.min(100, base)),
-        fb: { 技能重合: f1, 行业迁移: f2, 性格延续: f3, 市场时机: f4, 投入可行: f5, 城市匹配: cityFit, 原型契合: arcFit },
+        fb: { 技能自评交集: f1, 行业关联: f2, 投入时间参考: f5, 城市标签关联: cityFit },
         gapSkills: cs.filter(s => !profile.skills.includes(s)),
         alternatives: [],
       };
-    }).sort((a, b) => b._base - a._base);
+    }).filter(c => !profile.exclusions.includes('income') || c.metrics.salLo * 1000 >= profile.floor).sort((a, b) => b._base - a._base);
 
     const buildRoute = (c, def) => {
       const m = c.metrics;
-      const reasons = [];
-      if (def.key === 'steady') reasons.push(`门槛 ${EDU_LABEL[c.req.edu] || ''}、${c.req.pat}，约 ${m.weeks} 周能上手，适合先站稳`);
-      if (def.key === 'growth') reasons.push(`往上可走到「${c.promote}」，技能会越做越值钱`);
-      if (def.key === 'ceiling') reasons.push(`上限约 ${m.salHi}k${c.self ? `，也能自己干（${c.selfBiz}）` : ''}`);
-      if (m.hitList.length) reasons.push(`你勾的「${m.hitList.map(skillLabel).join('、')}」能直接用上`);
-      if (m.arcFit >= 70) reasons.push(`这个岗位和你的「${arc.cn}」画像贴合度较高`);
-      if (!freshLike && m.f2 >= 50) reasons.push(`你之前的「${profile.industry}」经历可以迁移`);
-      if (m.cityFit >= 68) {
-        const localLabel = m.l4.bestCity && m.l4.bestCity.label ? m.l4.bestCity.label : '本地产业';
-        const bestName = m.l4.bestCity ? m.l4.bestCity.name : profile.cityNames[0];
-        reasons.push(`你选的「${bestName}」里，${localLabel}更集中，这类岗位更好找`);
-      }
-      if (c.mkt.shortage) reasons.push('这个岗位目前偏缺工，入行窗口比红海岗位大');
-      else if (c.mkt.g >= 25) reasons.push(`行业还在增长（约 ${c.mkt.g}%），不是夕阳岗`);
-      if (m.underFloor) reasons.push(`本地起薪 ${m.salLo}k 低于你的收入底线，适合当过渡或跳板`);
-      else if (profile.floor > 0) reasons.push(`本地起薪 ${m.salLo}k，覆盖你设的收入底线`);
-      const uniq = [...new Set(reasons)].slice(0, 3);
-
-      let caveat = '';
-      if (m.capGap > 0) caveat = `自营启动资金约需 ${c.cap} 档，你目前预算还差一截；先打工学流程更稳。`;
-      else if (m.patternPenalty < 0) caveat = `这个岗位和你偏好的「${profile.pref}」不完全一致，入职前先确认班次。`;
-      else if (m.underFloor) caveat = `收入低于你的底线，建议只作为过渡，不要长期停留。`;
+      const reasons = [
+        `学历参考为${EDU_LABEL[c.req.edu] || ''}，工作形态为${c.req.pat}；实际要求需逐条核实`,
+        m.hitList.length ? `你的自评技能「${m.hitList.map(skillLabel).join('、')}」与岗位有交集，熟练度仍需验证` : '当前缺少直接技能证据，需要先做小练习确认适配',
+        !freshLike && m.f2 >= 50 ? `你自述的「${profile.industry}」经历与岗位有部分关联` : `可先围绕「${c.tasks[0]}」验证能否上手`,
+      ];
+      const uniq = reasons;
+      const caveat = [
+        m.underFloor ? '估算收入区间下沿低于你的底线，须先确认实际报价。' : '估算收入不能替代实际录用报价。',
+        m.patternPenalty < 0 ? '工作形态与偏好不同，先确认班次。' : '',
+        m.capGap > 0 ? '自营预算不足，先核实成本，不建议直接投入。' : '',
+        c.req.cert.length ? '证书要求及适用范围需向招聘方核实。' : '岗位库可能未覆盖全部准入条件。',
+      ].filter(Boolean).join(' ');
 
       c.routeKey = def.key; c.routeLabel = def.label; c.routeSub = def.sub; c.routeIcon = def.icon;
       c.reasons = uniq; c.caveat = caveat;
-      const range = dimRange[def.key];
-      const pct = range.max === range.min ? 1 : (c._dim[def.key] - range.min) / (range.max - range.min);
-      c.scoreNum = Math.round(30 + pct * 60);
+      c.scoreNum = Math.max(0, Math.min(100, c._dim[def.key]));
       return { key: def.key, label: def.label, sub: def.sub, icon: def.icon, job: c, reasons: uniq, caveat };
     };
 
-    const dimRange = {};
-    ['steady', 'growth', 'ceiling'].forEach(k => {
-      const vals = scored.map(x => x._dim[k]);
-      dimRange[k] = { min: Math.min(...vals), max: Math.max(...vals) };
-    });
-
     const dimDefs = [
-      { key: 'steady', label: '稳健路线', sub: '先站稳，现金流为正', icon: '🛡' },
-      { key: 'growth', label: '成长路线', sub: '能积累，越做越值钱', icon: '📈' },
-      { key: 'ceiling', label: '上限路线', sub: '看天花板，高薪或自营', icon: '🚀' },
+      { key: 'steady', label: '稳健路线', sub: '优先核实入门与收入条件', icon: '🛡' },
+      { key: 'growth', label: '成长路线', sub: '核实技能积累与发展路径', icon: '📈' },
+      { key: 'ceiling', label: '上限路线', sub: '收益空间与投入一起比较', icon: '🚀' },
     ];
     const usedIds = new Set(), usedL2 = new Set();
     const routes = dimDefs.map(def => {
       const ordered = [...scored].sort((a, b) => b._dim[def.key] - a._dim[def.key]);
       const pick = ordered.find(c => !usedIds.has(c.id) && !usedL2.has(c.l2))
-        || ordered.find(c => !usedIds.has(c.id))
-        || ordered[0];
+        || ordered.find(c => !usedIds.has(c.id));
+      if (!pick) return null;
       usedIds.add(pick.id); usedL2.add(pick.l2);
       return buildRoute(pick, def);
-    });
+    }).filter(Boolean);
     routes.forEach(r => {
       r.job.alternatives = scored
         .filter(x => x.l2 === r.job.l2 && x.id !== r.job.id)
@@ -594,7 +595,7 @@
     return {
       archetype: archetypeId, arc, dims, norm, chips,
       context: (MODE_LABELS[profile.modes[0]] || '') + (notes.length ? ' · ' + notes.join(' · ') : ''),
-      gender: profile.gender, profile, routes, top3: routes.map(r => r.job), ts: Date.now(),
+      version: 2, scope: candidateScope, answers: { ...answers }, gender: profile.gender, profile, routes, top3: routes.map(r => r.job), ts: Date.now(),
     };
   }
 
@@ -603,9 +604,9 @@
   function finish() {
     result = score(); purgeDrafts();
     if (!result || !result.arc) { console.error(new Error('SCORING_RESULT_EMPTY')); toast('分析出了点状况，返回重来一次吧'); go('cover'); return; }
-    track('quiz_complete', { archetype: result.archetype });
+    track('quiz_complete', { candidate_count: result.routes.length });
     go('computing');
-    const lines = [['正在读取你的作答指纹<b>…</b>', 0], ['比对 <b>六维</b> 职业倾向与权重<b>…</b>', 500], ['校验个人要素与约束<b>…</b>', 1100], ['为你校准方向<b>…</b>', 1700]];
+    const lines = [['正在整理你的现实条件<b>…</b>', 0], ['比较已有技能与行业经历<b>…</b>', 500], ['校验个人要素与约束<b>…</b>', 1100], ['为你校准方向<b>…</b>', 1700]];
     const ul = $('#compute-lines'); ul.innerHTML = '';
     lines.forEach(([html]) => { const li = document.createElement('li'); li.innerHTML = html; ul.appendChild(li); });
     [...ul.children].forEach((li, i) => setTimeout(() => li.classList.add('show'), i * 550));
@@ -625,168 +626,109 @@
     }
   }
 
-  /* 深度报告卡片：默认只露一半，展开后出现解锁按钮 */
-  function bindTeaser() {
-    const card = document.getElementById('report-teaser');
-    const expandBtn = document.getElementById('teaser-expand');
-    const unlockBtn = document.getElementById('btn-unlock');
-    if (!card || !expandBtn || !unlockBtn) return;
-
-    const body = card.querySelector('.teaser-body');
-    let expanded = false;
-    const expand = () => {
-      if (expanded) return;
-      expanded = true;
-      track('report_teaser_expand');
-      const target = body ? body.scrollHeight + 42 : 560;
-      card.classList.remove('is-collapsed');
-      card.classList.add('is-expanded');
-      card.style.maxHeight = `${Math.min(target, 960)}px`;
-      card.setAttribute('aria-expanded', 'true');
-      expandBtn.setAttribute('aria-expanded', 'true');
-      expandBtn.classList.add('gone');
-      unlockBtn.classList.remove('is-hidden');
-      unlockBtn.classList.add('reveal');
-      setTimeout(() => { card.style.maxHeight = 'none'; }, 520);
-      setTimeout(() => unlockBtn.classList.remove('reveal'), 700);
-      // 展开后把解锁按钮带入视野，避免被新增内容推到屏幕外
-      setTimeout(() => {
-        if (!unlockBtn.isConnected) return;
-        const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        unlockBtn.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-      }, 360);
-    };
-
-    expandBtn.addEventListener('click', e => { e.stopPropagation(); expand(); });
-    card.addEventListener('click', expand);
-    card.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); expand(); }
+  function renderResult() {
+    if (!result) { go('cover'); return; }
+    const r = result;
+    store.saveLast(r);
+    track('result_view', { candidate_count: r.routes.length });
+    $('#res-body').innerHTML = `
+      <p class="res-context">职业重启 · 免费方向比较</p>
+      <h1 class="action-heading">先选一个方向，<br>用一周验证它。</h1>
+      <p>首批聚焦行政、人事、客服、售后与新媒体的职场返场需求。按自述经历、技能与限制比较，不代表招聘方正在招人。</p>
+      ${r.answers ? `<p>当前范围：${r.scope === 'all' ? '全部岗位参考' : '六类职场返场岗位'} <button id="scope-toggle" class="btn btn-ghost">${r.scope === 'all' ? '回到职场返场岗位' : '也看看其他岗位'}</button></p>` : ''}
+      ${r.action ? '<button id="continue-action" class="btn btn-primary">继续我的经历与行动包 →</button>' : ''}
+      <div class="panel"><h2>你的现实条件</h2><p>${esc(r.profile.industry)} · ${esc((r.profile.cityNames || []).join(' / ') || '城市不限')} · ${esc(r.profile.pref)}</p>
+      <p>薪资是岗位库与城市系数估算，未逐项核验；先看真实招聘信息，再决定投入。</p>
+      <button id="btn-redo" class="btn btn-ghost">修改条件 / 重新梳理</button></div>
+      ${r.routes.length ? r.routes.map(route => {
+        const c = route.job;
+        return `<article class="panel route-card"><span class="route-badge">${esc(route.label)}</span>
+          <h2>${esc(c.name)}</h2><p>${esc(c.cityLabel)} · ${esc(c.req.pat)} · 估算 ${esc(c.sal)} / 月</p>
+          <h3>为什么值得验证</h3><ul>${route.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          <p class="action-warning">${esc(route.caveat || '请先核实招聘要求。')}</p>
+          <p>常见任务：${esc(c.tasks.slice(0, 3).join('、'))}</p>
+          <p>自评尚未确认：${esc(c.gapSkills.map(skillLabel).join('、') || '仍需确认实际熟练度')}</p>
+          <p>先做一件事：${esc(c.week1)}</p>
+          <button type="button" class="btn btn-primary" data-select-job="${c.id}">选这个方向，免费预览行动包 →</button>
+        </article>`;
+      }).join('') : `<div class="panel"><h2>暂时没有满足当前条件的方向</h2><p>我们没有放宽你的限制来凑推荐。请核实条件是否填写准确，或先查招聘要求、补齐必要资格再尝试。</p><a class="btn btn-ghost" href="/guide/">查看免费岗位资料</a></div>`}
+      <div class="panel"><h2>职业重启行动包</h2><p>选定方向分析、真实经历草稿、3 个面试提纲、7 天验证任务。补充经历后先看一段预览，再决定购买。</p>
+      <p>一次购买 <b data-price>${priceLabel(payPrice)}</b> · 原有购买权益仍有效 · 旧报告保留在附录</p>
+      ${store.isUnlocked() ? '<button id="btn-legacy-report" class="btn btn-ghost">查看已购内容</button>' : ''}
+      <p><a href="/restore.html">已购买？凭订单号恢复 →</a></p></div>
+      ${r.version === 2 ? '' : `<details class="panel"><summary>辅助自我探索：${esc(r.arc.cn)}</summary><p>趣味人格仅供自我探索，不用于限制岗位选择。</p><p>${esc(r.arc.slogan)}</p><button id="btn-poster" class="btn btn-ghost">自愿生成趣味人格海报</button></details>`}
+      <p class="res-legal"><a href="/legal.html#terms">服务与售后</a> · <a href="/legal.html#privacy">隐私说明</a> · <a href="/guide/">岗位图鉴</a></p>`;
+    $('#btn-redo').addEventListener('click', restart);
+    $('#btn-poster')?.addEventListener('click', openPoster);
+    $('#continue-action')?.addEventListener('click', openPreview);
+    $('#scope-toggle')?.addEventListener('click', () => {
+      candidateScope = r.scope === 'all' ? 'office' : 'all'; answers = r.answers;
+      const previous = r.action; result = score();
+      if (previous && result.routes.some(route => route.job.id === previous.jobId)) result.action = previous;
+      track('scope_change', { scope: candidateScope }); renderResult();
     });
+    $('#btn-legacy-report')?.addEventListener('click', openReport);
+    document.querySelectorAll('[data-select-job]').forEach(button => button.addEventListener('click', () => {
+      const jobId = button.dataset.selectJob;
+      if (result.action?.jobId !== jobId) {
+        const previous = result.action;
+        result.action = { jobId, role: previous?.role || '', task: previous?.task || '', method: previous?.method || '', outcome: previous?.outcome || '', target: '', completed: [] };
+      }
+      track('direction_select', { job_id: jobId });
+      store.saveLast(result);
+      openPreview();
+    }));
+    go('result');
+    refreshPrice();
   }
 
-  /* 邀请裂变已下线：付费报告只通过购买或订单号恢复，不再有“邀请免费解锁”。 */
-
-  function renderResult() {
-    if (!result || !result.arc) { go('cover'); toast('结果没接住，请重测一次'); return; }
-    const r = result, arc = r.arc, colors = arc.colors;
-    document.documentElement.style.setProperty('--accent', colors.accent);
-    document.documentElement.style.setProperty('--deep', colors.deep);
-    document.documentElement.style.setProperty('--glow', colors.glow);
-    store.saveLast(r);
-    const avatarFile = arc.avatarF.replace(/-f\.webp$/, r.gender === '男' ? '-m.webp' : '-f.webp');
-    const unlocked = store.isUnlocked();
-    track('result_view', { archetype: r.archetype, top1: (r.routes && r.routes[0] && r.routes[0].job.name) || '' });
-
-    $('#res-body').innerHTML = `
-      <p class="res-context">为「${r.context}」的你校准</p>
-      <div class="res-hero" data-num="${arc.num}">
-        <div class="res-hero-text">
-          <p class="res-badge">Reboot Personality 图鉴 №${arc.num}</p>
-          <p class="res-en">${arc.en}</p>
-          <h2 class="res-name">${arc.cn}</h2>
-          <p class="res-slogan">${arc.slogan}</p>
-        </div>
-        <div class="arc-avatar-wrap">
-          <span class="arc-avatar-skel" aria-hidden="true"></span>
-          <img class="arc-avatar" src="/avatars/${avatarFile}" alt="${arc.cn}" width="147" height="184" loading="eager" decoding="async" />
-        </div>
-      </div>
-      <p class="rarity-chip"><span class="pip"></span>和你相似的人不少，你不是一个人</p>
-
-      <div class="panel">
-        <div class="panel-h"><h3>重启指数</h3><span>REBOOT INDEX</span></div>
-        <div class="metric-row">${r.chips.map(c => `<div class="metric"><b>${c.pct}</b><small>${c.name}</small></div>`).join('')}</div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-h"><h3>六维画像</h3><span>RADAR PROFILE</span></div>
-        <div class="radar-wrap"><canvas id="radar-canvas"></canvas></div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-h"><h3>三条路线</h3><span>WHY THESE THREE</span></div>
-        <p class="route-lead">不是按分数取前三，而是分别回答三个问题：先站稳、能积累、看上限。每张卡都写清为什么给你。</p>
-        ${r.routes.map(route => {
-          const c = route.job;
-          const badges = c.badges || [];
-          const dots = Math.max(0, Math.min(5, Math.round((c.scoreNum || 0) / 20)));
-          return `
-          <div class="career-card route-card route-${route.key}">
-            <div class="career-top route-head">
-              <span class="route-badge"><i>${route.icon}</i>${route.label}</span>
-              <span class="career-badges">${badges.includes('S') ? '<i class="badge-official s">国家新职业</i>' : ''}${badges.includes('L') ? '<i class="badge-official l">绿色职业</i>' : ''}</span>
-              <span class="career-sal">${c.sal}/月</span>
-            </div>
-            <h3 class="career-name route-name">${c.l4Title}</h3>
-            <p class="route-sub">${route.sub}</p>
-            <p class="route-taxonomy">行业：${c.l2} · ${c.l1Name}</p>
-            <p class="career-fit">${c.routeLabel.replace('路线', '指数')} <b>${c.scoreNum}</b><span class="dim-dots">${'●'.repeat(dots)}${'○'.repeat(5 - dots)}</span><small>${c.req.pat} · ${c.cityLabel}</small></p>
-            <div class="route-why">
-              <b>为什么推荐给你</b>
-              <ul>${route.reasons.map(x => `<li>${x}</li>`).join('')}</ul>
-            </div>
-            <p class="route-tasks"><em>日常核心：</em>${(c.tasks || []).slice(0, 4).join(' · ')}</p>
-            <div class="action-paths">
-              <div class="action-path"><b>🏢 求职路径</b>${c.J}</div>
-              <div class="action-path"><b>🌱 自由事业</b>${c.F}</div>
-              <div class="action-path"><b>📚 学习路线</b>${c.learn}</div>
-            </div>
-            <div class="tags">${(c.tags || []).map(t => `<span class="tag">#${t}</span>`).join('')}</div>
-            ${c.gapSkills.length ? `<p class="career-gap">补上这几块就能平移过去：<b>${c.gapSkills.map(skillLabel).join('、')}</b></p>` : `<p class="career-gap done">关键手艺你已经齐了，直接上。</p>`}
-            ${route.caveat ? `<p class="route-caveat">注意：${route.caveat}</p>` : ''}
-            <p class="career-week"><em>本周就能做：</em>${c.week1}</p>
-            ${c.alternatives && c.alternatives.length ? `<p class="route-alt">相似岗位：${c.alternatives.map(a => `<span>${a.name}<em>${a.sal}</em></span>`).join('')}</p>` : ''}
-          </div>`;
-        }).join('')}
-      </div>
-
-      ${unlocked ? '' : `
-      <div class="teaser-wrap" id="teaser-wrap">
-        <section class="report-teaser is-collapsed" id="report-teaser" role="button" tabindex="0" aria-expanded="false" aria-label="展开查看完整深度报告内容">
-          <div class="teaser-body">
-            <div class="teaser-h"><span>深度报告</span><em>DEEP REPORT</em></div>
-            <h3>找准了方向，距离成功就只差一份深度报告。</h3>
-            <ul class="teaser-list">
-              <li><b>你是谁</b>三段式人格解读 + 六维逐项拆解，解释你为什么会这样选。</li>
-              <li><b>往哪走</b>三条路线（稳健 / 成长 / 上限）的 12 周落地路线，按你每周能投入的时间安排节奏。</li>
-              <li><b>怎么讲</b>经历改写示例 + 面试高频问题，把你的经历讲成优势。</li>
-              <li><b>先做什么</b>本周 / 本月 / 下月三件事，不用再自己找第一步。</li>
-            </ul>
-            <p class="teaser-note">解锁深度报告：<b data-price>${priceLabel(payPrice)}</b>，解锁后 1 年内可回看；基于你的 17 道作答组合生成，作答默认存本机。</p>
-          </div>
-        </section>
-        <button class="teaser-expand" id="teaser-expand" type="button" aria-controls="report-teaser" aria-expanded="false">
-          <span>展开看完整报告内容</span><i aria-hidden="true">↓</i>
-        </button>
-      </div>`}
-
-      <div class="res-ctas">
-        <button id="btn-unlock" class="btn-unlock${unlocked ? ' is-owned' : ' is-hidden'}" type="button">
-          <span class="unlock-main">${unlocked ? '查看深度报告' : `解锁深度报告 <b data-price>${priceLabel(payPrice)}</b>`}</span>
-          <span class="unlock-sub">${unlocked ? '已解锁 · 1 年内可回看' : '人格深读 · 12 周路线 · 简历与面试话术'}</span>
-          ${unlocked ? '' : '<i class="unlock-spark" aria-hidden="true">✦</i>'}
-        </button>
-        <div class="cta-row">
-          <button id="btn-poster" class="btn btn-primary">生成分享海报</button>
-          <button id="btn-redo" class="btn btn-ghost">再测一次</button>
-        </div>
-      </div>
-      <p class="res-guide"><a href="/guide/">先看看岗位与城市图鉴 →</a></p>
-      <p class="res-restore"><a href="/restore.html">已购买？凭订单号恢复 →</a></p>
-      <p class="res-legal">本测试为趣味性格探索，不构成医疗、心理诊断或就业承诺。<br />作答与报告默认保存在本机；仅在你使用 AI 摘要时发送匿名画像。薪资与供需为公开报告量级参考。<br /><a href="/legal.html#terms" target="_blank" rel="noopener">用户协议</a> · <a href="/legal.html#privacy" target="_blank" rel="noopener">隐私政策</a></p>
-    `;
-
-    $('#btn-poster').addEventListener('click', openPoster);
-    $('#btn-unlock').addEventListener('click', () => { if (store.isUnlocked()) openReport(); else openUnlock(); });
-    $('#btn-redo').addEventListener('click', restart);
-    bindTeaser();
-    go('result');
-    bindAvatar();
+  async function openPreview() {
+    try { await ensureReport(); } catch (_) { toast('预览模块未加载，请重试'); return; }
+    const input = result.action;
+    const job = result.routes.find(r => r.job.id === input.jobId).job;
+    previewScreen.innerHTML = `<button id="preview-back" class="btn btn-ghost">← 返回方向比较</button>
+      <h1 class="action-heading">把真实经历，<br>整理成下一步。</h1><p>已选：${esc(job.name)}</p>
+      <p>免费预览；完整行动包 <b data-price>${priceLabel(payPrice)}</b>。内容在本机整理，不上传经历，不调用 AI 改写。请勿填写姓名、电话、公司机密或客户信息。</p>
+      <form id="experience-form" class="action-form">
+      ${[['role','过去的岗位或经历','例如：三年售后客服',120,true],['task','你实际承担的一件事','例如：接收投诉并整理常见问题',800,true],['method','你具体怎么做的','例如：按问题分类建表，每周整理 FAQ',800,true],['outcome','真实结果或可展示产出（选填）','例如：留下 FAQ 文档；没有数字不必编造',500,false],['target','目标岗位的一条职责（选填）','从真实招聘信息摘录一条，不填则使用岗位库参考',500,false]].map(([key,label,placeholder,max,required]) => `<label>${label}<textarea name="${key}" rows="${key === 'role' ? 2 : 3}" maxlength="${max}" ${required ? 'required' : ''} placeholder="${placeholder}">${esc(input[key])}</textarea></label>`).join('')}
+      <button class="btn btn-primary" type="submit">生成我的免费预览</button>
+      <button class="btn btn-ghost" id="preview-backup" type="button">导出诊断备份</button>
+      <p class="action-note">刷新后可继续。换浏览器前请导出备份，再在首页导入；备份包含你输入的经历，请私下保存。购买权益另凭订单号恢复。</p></form>
+      <div id="action-preview" aria-live="polite"></div>`;
+    $('#preview-back').addEventListener('click', renderResult);
+    $('#preview-backup').addEventListener('click', exportBackup);
+    $('#experience-form').addEventListener('input', event => {
+      input[event.target.name] = event.target.value;
+      delete input.resumeEdit;
+      store.saveLast(result);
+      $('#action-preview').replaceChildren();
+    });
+    $('#experience-form').addEventListener('submit', event => {
+      event.preventDefault();
+      for (const key of ['role', 'task', 'method', 'outcome', 'target']) input[key] = input[key].trim();
+      if (!input.role || !input.task || !input.method) { toast('请补充岗位、做过的事和具体做法'); return; }
+      store.saveLast(result);
+      const kit = RB_ActionKit.build(result);
+      $('#action-preview').innerHTML = `<div class="panel"><h2>这段预览来自你的经历</h2><blockquote class="action-excerpt">${esc(kit.resume)}</blockquote>
+        <p>目标职责：${esc(input.target || job.tasks[0])}。请核对上述经历能证明哪一部分，未做过的部分仍需验证。</p>
+        <h3>完整交付还包括</h3><ul><li>方向依据、限制和待确认项</li><li>可编辑草稿与 3 个面试提纲</li><li>7 天验证任务、完成标准与本机记录</li></ul>
+        <p>不是人工咨询，不代投简历，不保证就业；支付确认后即时在本机生成，可导出文本。</p>
+        <button id="btn-unlock" class="btn btn-primary">${store.isUnlocked() ? '打开已购行动包' : `购买行动包 ${priceLabel(payPrice)}`}</button></div>`;
+      $('#btn-unlock').addEventListener('click', openUnlock);
+      track('action_preview', { job_id: job.id });
+      $('#action-preview').scrollIntoView({ block: 'start' });
+    });
+    go('preview');
     refreshPrice();
-    ensurePoster().then(() => {
-      RB_Poster.confetti(colors.accent);
-      requestAnimationFrame(() => RB_Poster.drawRadar($('#radar-canvas'), AXES.map(a => ({ val: r.norm[a.key], label: a.label })), colors.accent));
-    }).catch(() => {});
+  }
+
+  function exportBackup() {
+    if (!result.answers) { toast('旧版结果暂不支持备份，请重新梳理后保存；已购权益不受影响'); return; }
+    const blob = new Blob([JSON.stringify({ version: 1, scope: result.scope || 'office', answers: result.answers, action: result.action || null })], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = '职业重启-私人诊断备份.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    track('draft_export');
   }
 
   /* ---------- 海报 ---------- */
@@ -811,7 +753,7 @@
     const dataUrl = $('#poster-img').src; if (!dataUrl.startsWith('data:image')) { toast('海报还没生成好'); return; }
     track('image_save', { kind: imageKind });
     let blob; try { blob = await (await fetch(dataUrl)).blob(); } catch (_) { toast('图片读取失败，长按图片保存试试'); return; }
-    const name = imageKind === 'report-full' ? '重启人格图鉴-深度报告.png'
+    const name = imageKind === 'direction' ? '职业重启-方向卡.png' : imageKind === 'report-full' ? '重启人格图鉴-深度报告.png'
       : imageKind === 'report-card' ? '重启人格图鉴-报告摘要.png'
       : '重启人格图鉴.png';
     const file = new File([blob], name, { type: 'image/png' });
@@ -869,10 +811,11 @@
     const overlay = overlayShell(`
       <div class="unlock-card">
         <h3>请用浏览器打开后付款</h3>
-        <p>微信内无法直接唤起支付宝。请点右上角「···」<br />→「在浏览器打开」，再回来付款解锁。</p>
+        <p>先导出诊断备份，再点右上角「···」→「在浏览器打开」。在新浏览器首页导入备份，即可继续预览和购买，无需重填。经历不会放入链接。</p><button id="wx-backup" class="btn btn-primary">导出私人诊断备份</button>
         <button id="wx-copy" class="btn btn-primary">复制本页链接</button>
         <button id="wx-close" class="btn btn-ghost">知道了</button>
       </div>`);
+    overlay.querySelector('#wx-backup').addEventListener('click', exportBackup);
     overlay.querySelector('#wx-close').addEventListener('click', () => overlay.remove());
     overlay.querySelector('#wx-copy').addEventListener('click', async () => {
       const btn = overlay.querySelector('#wx-copy');
@@ -890,17 +833,17 @@
     // 弹窗立刻出现；对上一笔订单的核单放到后台，不阻塞点击反馈
     const overlay = overlayShell(`
       <div class="unlock-card">
-        <p class="unlock-kicker">DEEP REPORT · 一次解锁 · 1 年内可回看</p>
-        <h3>解锁深度报告 <span class="unlock-price" data-price>${priceLabel(payPrice)}</span></h3>
+        <p class="unlock-kicker">职业重启行动包 · 一次解锁 · 1 年内可回看</p>
+        <h3>购买行动包 <span class="unlock-price" data-price>${priceLabel(payPrice)}</span></h3>
         <ul class="unlock-includes">
-          <li>三段式人格深读 + 六维逐项拆解</li>
-          <li>三条路线（稳健 / 成长 / 上限）的 12 周落地路线</li>
-          <li>简历改写示例 + 面试高频问题</li>
-          <li>本周 / 本月 / 下月三件事</li>
+          <li>选定方向分析、现实限制与待确认项</li>
+          <li>根据自述整理的可编辑经历草稿</li>
+          <li>3 个针对当前经历的面试提纲</li>
+          <li>7 天验证任务、完成标准与文本导出；旧报告作为附录</li>
         </ul>
         <button id="unlock-pay" class="btn btn-primary">支付宝支付 <span data-price>${priceLabel(payPrice)}</span></button>
         <button id="unlock-cancel" class="btn btn-ghost">取消</button>
-        <p class="unlock-tip">付款完成后会跳回本页自动解锁；若没自动跳回，回本页再点一次「解锁深度报告」会先核实上一笔付款。</p>
+        <p class="unlock-tip">付款完成后会跳回本页自动解锁；若没自动跳回，回本页再点一次「购买行动包」会先核实上一笔付款。</p>
         <p class="unlock-legal">支付即表示同意 <a href="/legal.html#terms" target="_blank" rel="noopener">《用户协议》</a> 与 <a href="/legal.html#privacy" target="_blank" rel="noopener">《隐私政策》</a></p>
       </div>`);
     refreshPrice();
@@ -937,7 +880,7 @@
           settled = true;
           overlay.remove();
           if (result) renderResult();
-          toast('已确认付款，深度报告解锁完成');
+          toast('已确认付款，行动包已解锁');
           openReport();
         })
         .catch(() => {
@@ -973,27 +916,90 @@
 
   /* ---------- 深度报告 ---------- */
   async function openReport() {
+    if (!store.isUnlocked()) { openUnlock(); return; }
     if (!result) { toast('报告数据丢失，请重新测一次'); return; }
     try { await ensureReport(); } catch (_) { toast('报告模块加载失败，请检查网络后重试'); return; }
     if (!window.RB_Report) { toast('报告数据丢失，请重新测一次'); return; }
     const body = $('#report-body');
     if (!body) return;
-    body.innerHTML = window.RB_Report.build(result, { order: store.getOrder(), unlock: store.getUnlock() });
+    const legacy = result.version === 2 ? store.getLegacy() : null;
+    const receipt = store.getUnlock();
+    const orderNo = receipt.outTradeNo || store.getOrder()?.outTradeNo || '';
+    const hasAction = result.action?.role && result.action?.task && result.action?.method;
+    body.innerHTML = (hasAction ? RB_ActionKit.render(result) : '<section class="rep-sec"><h2>原有报告权益已保留</h2><p>返回方向比较，选择方向并补充经历，即可使用新版行动包，无需再次付款。</p></section>') + '<details class="legacy-report"><summary>原深度报告附录 · 人格探索与 12 周参考</summary>' + window.RB_Report.build(legacy || result, { order: store.getOrder(), unlock: receipt }) + '</details>'
+      + `<section class="rep-sec"><h2>购买与售后</h2><p>订单号：<code>${esc(orderNo || '可在支付宝交易详情中查看商家订单号')}</code></p><p>请保存订单号以便恢复权益。<a href="/restore.html">恢复购买</a> · <a href="/legal.html#terms">售后与服务说明</a></p></section>`;
+    if (hasAction) bindActionDelivery();
     bindReportAvatar();
-    track('report_open', { archetype: result.archetype, via: (store.getUnlock() || {}).via || 'pay' });
+    track('report_open', { via: (store.getUnlock() || {}).via || 'pay' });
     const cardBtn = $('#report-card-save');
     if (cardBtn) cardBtn.addEventListener('click', saveReportCard);
-    loadAiSummary();
+    // 仅在用户主动选择时发送原有匿名画像。
+    const aiNote = $('#rep-ai-note');
+    if (aiNote) aiNote.insertAdjacentHTML('afterend', '<button id="load-ai-summary" class="btn btn-ghost">使用可选 AI 摘要（发送人格、分值与方向）</button>');
+    $('#load-ai-summary')?.addEventListener('click', loadAiSummary);
     go('report');
+  }
+
+  function bindActionDelivery() {
+    const input = result.action;
+    const kit = RB_ActionKit.build(result);
+    $('#kit-edit').addEventListener('click', openPreview);
+    $('#kit-backup').addEventListener('click', exportBackup);
+    $('#kit-resume').addEventListener('input', event => {
+      input.resumeEdit = event.target.value;
+      store.saveLast(result);
+      $('#kit-save-state').textContent = '已保存到本机';
+    });
+    $('#kit-copy').addEventListener('click', async () => {
+      const ok = await copyText($('#kit-resume').value);
+      toast(ok ? '已复制，请核实后使用' : '复制失败，请选中文字手动复制');
+      if (ok) track('action_copy', { job_id: input.jobId });
+    });
+    $('#kit-export').addEventListener('click', () => {
+      const currentKit = RB_ActionKit.build(result);
+      const text = currentKit.text.replace(currentKit.resume, () => $('#kit-resume').value);
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+      const a = document.createElement('a'); a.href = url; a.download = '职业重启行动包.txt'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      track('action_download', { job_id: input.jobId });
+    });
+    $('#kit-share').addEventListener('click', () => {
+      const canvas = document.createElement('canvas'); canvas.width = 750; canvas.height = 900;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0b0b14'; ctx.fillRect(0, 0, 750, 900);
+      ctx.fillStyle = '#a9a6c2'; ctx.font = '26px sans-serif'; ctx.fillText('我的一周职业探索', 60, 100);
+      ctx.fillStyle = '#f4f2ff'; ctx.font = 'bold 42px sans-serif'; ctx.fillText(kit.job.name, 60, 235, 630);
+      ctx.font = '28px sans-serif'; ctx.fillText('先核实 3 条招聘信息', 60, 355); ctx.fillText('做一次小练习，再决定是否继续', 60, 410);
+      ctx.fillStyle = '#a9a6c2'; ctx.font = '23px sans-serif'; ctx.fillText('职业重启 · career-turn.icu', 60, 745); ctx.fillText('仅分享所选方向，不含个人经历与经济状况', 60, 800, 630);
+      imageKind = 'direction'; $('#poster-img').src = canvas.toDataURL('image/png');
+      $('#link-copy').textContent = location.origin + '/?source=wechat';
+      document.querySelector('#poster-modal .modal-hint').textContent = '仅包含所选方向；确认愿意公开后再保存或分享。';
+      $('#poster-modal').classList.remove('hidden', 'mode-report'); lockScroll();
+      track('direction_card_open', { job_id: input.jobId });
+    });
+    document.querySelectorAll('[data-task]').forEach(box => box.addEventListener('change', () => {
+      input.completed = [...document.querySelectorAll('[data-task]:checked')].map(el => Number(el.dataset.task));
+      store.saveLast(result);
+      track('action_task', { job_id: input.jobId, day: Number(box.dataset.task) + 1, completed: box.checked });
+    }));
+    document.querySelectorAll('[data-feedback]').forEach(button => button.addEventListener('click', () => {
+      input.feedback = button.dataset.feedback;
+      store.saveLast(result);
+      document.querySelectorAll('[data-feedback]').forEach(el => el.setAttribute('aria-pressed', String(el === button)));
+      $('#kit-feedback-state').textContent = '已记录你的反馈，谢谢。';
+      track('action_feedback', { job_id: input.jobId, feedback: input.feedback });
+    }));
+    track('action_open', { job_id: input.jobId });
   }
 
   /* 报告摘要：优先 AI，失败保留本地文案 */
   async function loadAiSummary() {
     if (!result) return;
+    const summaryResult = (result.version === 2 && store.getLegacy()) || result;
     const el = $('#rep-ai-text'), note = $('#rep-ai-note');
     if (!el) return;
-    if (result.aiSummary) {
-      el.textContent = result.aiSummary;
+    if (summaryResult.aiSummary) {
+      el.textContent = summaryResult.aiSummary;
       if (note) note.textContent = 'AI 生成，仅供参考';
       return;
     }
@@ -1002,16 +1008,16 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          archetype: result.archetype,
-          norm: result.norm,
-          top3: (result.top3 || []).slice(0, 3).map(c => c.name),
-          context: result.context || '',
+          archetype: summaryResult.archetype,
+          norm: summaryResult.norm,
+          top3: (summaryResult.top3 || []).slice(0, 3).map(c => c.name),
+
         }),
       });
       if (!r.ok) return;
       const d = await r.json().catch(() => ({}));
       if (d.summary) {
-        result.aiSummary = d.summary;
+        summaryResult.aiSummary = d.summary;
         el.textContent = d.summary;
         if (note) note.textContent = 'AI 生成，仅供参考';
         track('ai_summary_ok');
@@ -1293,7 +1299,11 @@
         exp: parseTokenExp(data.token),
       });
       store.clearOrderCookie();
-      track('pay_success', { amount: data.amount || '', via: 'pay' });
+      const counted = JSON.parse(localStorage.getItem('rb_paid_events') || '[]');
+      if (!counted.includes(outTradeNo)) {
+        track('pay_success', { transaction_id: outTradeNo, amount: data.amount || '', currency: 'CNY', via: 'pay' });
+        localStorage.setItem('rb_paid_events', JSON.stringify([...counted, outTradeNo]));
+      }
       return true;
     } catch (e) {
       console.error('[verifyOrder]', e);
@@ -1317,7 +1327,7 @@
       <div class="unlock-card">
         <p class="unlock-kicker">PAYMENT RECEIVED</p>
         <h3>支付已到账，报告数据不在本机</h3>
-        <p class="unlock-tip">购买凭证已记录在本机。请重新完成一次测评，完成后点「查看深度报告」即可直接打开，无需再次付款。</p>
+        <p class="unlock-tip">购买凭证已记录在本机。可在首页导入私人诊断备份，或重新完成梳理，再点「查看已购内容」，无需再次付款。</p>
         <button id="paid-retest" class="btn btn-primary">重新测试</button>
         <button id="paid-ok" class="btn btn-ghost">知道了</button>
       </div>`, 'paid-no-result-overlay');
@@ -1349,7 +1359,7 @@
     if (!ok) return false;
     const last = store.getLast();
     if (last) result = last;
-    restoreSoldReport('已确认付款，深度报告解锁完成');
+    restoreSoldReport('已确认付款，行动包已解锁');
     return true;
   }
 
@@ -1368,12 +1378,12 @@
     if (canceled) {
       // 支付宝走 quit_url 不一定代表未付款：先核一次，未到账再提示取消
       const paid = outTradeNo ? await verifyOrder(outTradeNo) : false;
-      if (paid) { restoreSoldReport('支付成功，深度报告已解锁'); return true; }
+      if (paid) { restoreSoldReport('支付成功，行动包已解锁'); return true; }
       toast('已取消支付');
       if (result) renderResult(); else initCover();
       // 后台再核一次，避免「已付款但同步延迟」被误判为取消
       if (outTradeNo) {
-        verifyOrderWithRetry(outTradeNo, 2).then(ok => { if (ok) restoreSoldReport('支付成功，深度报告已解锁'); });
+        verifyOrderWithRetry(outTradeNo, 2).then(ok => { if (ok) restoreSoldReport('支付成功，行动包已解锁'); });
       }
       return true;
     }
@@ -1387,15 +1397,16 @@
     const ok = outTradeNo ? await verifyOrderWithRetry(outTradeNo) : false;
     overlay.remove();
 
-    if (ok) { restoreSoldReport('支付成功，深度报告已解锁'); return true; }
+    if (ok) { restoreSoldReport('支付成功，行动包已解锁'); return true; }
 
-    toast('暂未查到支付成功；若已扣款，请点「解锁深度报告」再核实一次');
+    toast('暂未查到支付成功；若已扣款，请点「购买行动包」再核实一次');
     if (result) renderResult(); else initCover();
     return true;
   }
 
   async function doShare() {
-    const shareUrl = location.href.split('#')[0];
+    const shareUrl = location.origin + '/?source=wechat';
+    if (imageKind === 'direction') { const ok = await copyText(`我正在用一周验证一个职业方向，和我一起试试：${shareUrl}`); toast(ok ? '链接已复制' : '请手动复制页面链接'); track('direction_share', { ok }); return; }
     try { await ensurePoster(); } catch (_) { toast('分享模块加载失败，请检查网络后重试'); return; }
     const ok = await RB_Poster.share(`${result.arc.cn} · 重启人格图鉴`, `测出我是「${result.arc.cn}」，你是哪种重启者？快来测👉${shareUrl}`);
     track('poster_share', { ok });
@@ -1432,7 +1443,7 @@
     result = last;
     renderResult();
   });
-  $('#report-back').addEventListener('click', () => { if (result) go('result'); else go('cover'); });
+  $('#report-back').addEventListener('click', () => { if (result) renderResult(); else go('cover'); });
   $('#poster-share').addEventListener('click', doShare);
   $('#poster-download').addEventListener('click', saveImage);
   document.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
@@ -1443,7 +1454,58 @@
     if (!store.isUnlocked()) checkPendingOrder();
   });
 
+  $('#btn-import-draft').addEventListener('click', () => $('#import-draft-input').click());
+  $('#import-draft-input').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      // 唯一外部文件入口：只接收答案与允许的经历字段，绝不导入购买凭证或 HTML。
+      if (file.size > 100000) throw new Error('备份文件过大，请选择本站导出的 JSON');
+      const data = JSON.parse(await file.text());
+      if (data.version !== 1 || !data.answers || typeof data.answers !== 'object') throw new Error('备份格式不正确');
+      await ensureData();
+      const imported = {};
+      for (const q of QUESTIONS) {
+        const value = data.answers[q.id];
+        const valid = q.city ? Array.isArray(value) && value.length > 0 && value.length <= 5 && value.every(v => typeof v === 'string' && (v === '不限城市' || R.CITIES.some(c => c.name === v)))
+          : q.multi ? Array.isArray(value) && value.length > 0 && value.length <= q.opts.length && value.every(v => Number.isInteger(v) && v >= 0 && v < q.opts.length)
+          : Number.isInteger(value) && value >= 0 && value < q.opts.length;
+        if (!valid) throw new Error('备份答案不完整或版本不兼容，请重新梳理');
+        if ((q.id === 'q17' || q.id === 'q18') && value.length > 1 && value.some(i => q.opts[i].value === '')) throw new Error('备份选项互相冲突');
+        imported[q.id] = value;
+      }
+      let action = null;
+      if (data.action) {
+        action = {};
+        for (const [key, max] of Object.entries({ jobId: 30, role: 120, task: 800, method: 800, outcome: 500, target: 500 })) {
+          if (typeof data.action[key] !== 'string' || data.action[key].length > max) throw new Error('备份经历字段不正确');
+          action[key] = data.action[key];
+        }
+        if (data.action.resumeEdit !== undefined) {
+          if (typeof data.action.resumeEdit !== 'string' || data.action.resumeEdit.length > 4000) throw new Error('草稿长度不正确');
+          action.resumeEdit = data.action.resumeEdit;
+        }
+        const completed = data.action.completed || [];
+        if (!Array.isArray(completed) || completed.length > 7 || !completed.every(n => Number.isInteger(n) && n >= 0 && n < 7)) throw new Error('任务记录不正确');
+        action.completed = [...new Set(completed)];
+        if (['used','revise','unhelpful'].includes(data.action.feedback)) action.feedback = data.action.feedback;
+      }
+      answers = imported;
+      candidateScope = data.scope === 'all' ? 'all' : 'office';
+      result = score();
+      if (action && result.routes.some(route => route.job.id === action.jobId)) result.action = action;
+      store.saveLast(result);
+      renderResult();
+      if (result.action) await openPreview();
+      toast('诊断已导入；购买权益请凭订单号恢复');
+      track('draft_import');
+    } catch (error) { toast(error.message === '备份格式不正确' || error.message.includes('备份') || error.message.includes('记录') || error.message.includes('长度') ? error.message : '无法读取备份，请选择本站导出的 JSON 文件'); }
+    event.target.value = '';
+  });
+
   initCover();
+  refreshPrice();
+  track('landing_view');
   prefetchLazy();
   handlePayReturn().then(handled => { if (!handled) checkPendingOrder(); });
 })();

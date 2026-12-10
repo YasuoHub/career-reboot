@@ -343,22 +343,22 @@ ${ld}
 </head>
 <body>
 <header class="site-header"><div class="wrap">
-  <a class="brand" href="/">重启<span>图鉴</span></a>
+  <a class="brand" href="/?source=guide">重启<span>图鉴</span></a>
   <nav class="nav">
     <a href="/guide/">岗位与城市图鉴</a>
     <a href="/guide/#jobs">岗位</a>
     <a href="/guide/#cities">城市</a>
     <a href="/guide/#questions">问题</a>
-    <a href="/">测一测</a>
+    <a href="/?source=guide">测一测</a>
   </nav>
 </div></header>
 <main class="wrap">
 ${body}
 </main>
 <footer class="footer"><div class="wrap">
-  <p>「重启人格图鉴」是一个趣味性格探索 + 本地岗位信息参考工具，不构成医疗、心理诊断、职业咨询或就业承诺。</p>
-  <p>薪资与供需为公开报告的量级估算，非实时招聘报价；不同企业、班次、经验会明显影响实际收入。数据更新：${TODAY}。</p>
-  <p><a href="/">首页 / 测评</a> · <a href="/guide/">岗位与城市图鉴</a> · <a href="/legal.html#terms">用户协议</a> · <a href="/legal.html#privacy">隐私政策</a></p>
+  <p>「职业重启」是一个职业方向探索与行动材料整理工具，不构成医疗、心理诊断、职业咨询或就业承诺。</p>
+  <p>薪资与供需为公开报告的量级估算，非实时招聘报价；不同企业、班次、经验会明显影响实际收入。岗位数据尚未逐项核验，缺少独立来源与样本日期；页面生成：${TODAY}，不代表数据核验日期。</p>
+  <p><a href="/?source=guide">首页 / 测评</a> · <a href="/guide/">岗位与城市图鉴</a> · <a href="/legal.html#terms">用户协议</a> · <a href="/legal.html#privacy">隐私政策</a></p>
 </div></footer>
 </body>
 </html>`;
@@ -442,7 +442,7 @@ ${breadcrumb([{ name: '首页', url: '/' }, { name: '岗位与城市图鉴', url
   <div class="cta-box">
     <h2>本周就能做的一次验证</h2>
     <p>${esc(j.week1)}</p>
-    <a class="btn" href="/?from=guide-job-${esc(j.id)}">测测你适不适合这个方向 →</a>
+    <a class="btn" href="/?source=guide&from=guide-job-${esc(j.id)}">测测你适不适合这个方向 →</a>
   </div>
 </section>
 
@@ -469,8 +469,8 @@ ${breadcrumb([{ name: '首页', url: '/' }, { name: '岗位与城市图鉴', url
         description: `${j.name}的岗位任务、门槛、技能、薪资与入行路径。`,
         datePublished: TODAY, dateModified: TODAY,
         mainEntityOfPage: url,
-        author: { '@type': 'Organization', name: '重启人格图鉴' },
-        publisher: { '@type': 'Organization', name: '重启人格图鉴' },
+        author: { '@type': 'Organization', name: '职业重启' },
+        publisher: { '@type': 'Organization', name: '职业重启' },
       },
       {
         '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -524,9 +524,9 @@ ${breadcrumb([{ name: '首页', url: '/' }, { name: '岗位与城市图鉴', url
     <div class="card"><h3>先看本地招聘量</h3><p>在招聘平台搜 3–5 个目标岗位，记录：在招数量、薪资区间、学历/经验要求、班次。不要只看一个平台。</p></div>
     <div class="card"><h3>再找 2–3 个本地从业者</h3><p>问清楚一天流程、最难的 3 件事、实际收入结构和离职原因；这比看岗位描述更真实。</p></div>
     <div class="card"><h3>最后再投简历</h3><p>按岗位关键词改简历，优先投匹配度高的 20–30 个，不要海投；记录回复率，再调整。</p></div>
-    <div class="card"><h3>用测评缩小范围</h3><p>如果你还不确定方向，可以先做 17 道题，拿到三条路线，再回到本页对照本地岗位。</p></div>
+    <div class="card"><h3>用测评缩小范围</h3><p>如果你还不确定方向，可以先做 14 项条件梳理，比较候选方向，再回到本页对照本地岗位。</p></div>
   </div>
-  <div class="cta-box"><h2>不确定从哪开始？</h2><p>先测一次，再结合${esc(c.name)}的本地岗位做筛选。</p><a class="btn" href="/?from=guide-city-${esc(encodeURIComponent(c.name))}">开始测评 →</a></div>
+  <div class="cta-box"><h2>不确定从哪开始？</h2><p>先测一次，再结合${esc(c.name)}的本地岗位做筛选。</p><a class="btn" href="/?source=guide&from=guide-city-${esc(encodeURIComponent(c.name))}">开始测评 →</a></div>
 </section>
 
 <section class="section">
@@ -551,8 +551,8 @@ ${breadcrumb([{ name: '首页', url: '/' }, { name: '岗位与城市图鉴', url
         headline: `${c.name}找工作：本地行业、岗位与薪资参考`,
         description: `${c.name}本地岗位、行业与薪资参考。`,
         datePublished: TODAY, dateModified: TODAY, mainEntityOfPage: url,
-        author: { '@type': 'Organization', name: '重启人格图鉴' },
-        publisher: { '@type': 'Organization', name: '重启人格图鉴' },
+        author: { '@type': 'Organization', name: '职业重启' },
+        publisher: { '@type': 'Organization', name: '职业重启' },
       },
       {
         '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -588,9 +588,9 @@ ${t.sections.map(s => `<section class="section"><h2>${esc(s.h)}</h2>${s.p.map(p 
 </section>
 
 <div class="cta-box">
-  <h2>先做一次 100 秒的自我校准</h2>
-  <p>17 道题，生成三条路线和本周动作；结果只保存在本机，不要求注册。</p>
-  <a class="btn" href="/?from=guide-question-${esc(t.slug)}">开始测评 →</a>
+  <h2>先做一次 约 3 分钟的条件梳理</h2>
+  <p>14 项条件梳理，比较满足条件的候选方向和本周动作；结果只保存在本机，不要求注册。</p>
+  <a class="btn" href="/?source=guide&from=guide-question-${esc(t.slug)}">开始测评 →</a>
 </div>
 
 <section class="section">
@@ -609,8 +609,8 @@ ${t.sections.map(s => `<section class="section"><h2>${esc(s.h)}</h2>${s.p.map(p 
         '@context': 'https://schema.org', '@type': 'Article',
         headline: t.title, description: t.desc,
         datePublished: TODAY, dateModified: TODAY, mainEntityOfPage: url,
-        author: { '@type': 'Organization', name: '重启人格图鉴' },
-        publisher: { '@type': 'Organization', name: '重启人格图鉴' },
+        author: { '@type': 'Organization', name: '职业重启' },
+        publisher: { '@type': 'Organization', name: '职业重启' },
       },
       {
         '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -635,7 +635,7 @@ function indexPage() {
     <div class="stat"><b>203</b><span>个城市</span></div>
     <div class="stat"><b>8</b><span>大职业类别</span></div>
   </div>
-  <div class="cta-box"><h2>不确定自己适合哪类？</h2><p>先做 17 道题，拿到稳健 / 成长 / 上限三条路线，再回到图鉴对照具体岗位。</p><a class="btn" href="/?from=guide-index">开始测评 →</a></div>
+  <div class="cta-box"><h2>不确定自己适合哪类？</h2><p>先做 14 项条件梳理，比较稳健 / 成长 / 上限候选方向，再回到图鉴对照具体岗位。</p><a class="btn" href="/?source=guide&from=guide-index">开始测评 →</a></div>
 </section>
 
 <section class="section" id="questions">
@@ -661,8 +661,8 @@ function indexPage() {
   <h2>使用说明</h2>
   <div class="grid">
     <div class="card"><h3>先看免费内容</h3><p>岗位、城市、问题页都免费；薪资和供需为公开报告量级参考，不是招聘承诺。</p></div>
-    <div class="card"><h3>再做测评</h3><p>17 道题生成三条路线；免费结果就包含具体岗位、城市薪资和本周动作。</p></div>
-    <div class="card"><h3>需要更深再付费</h3><p>9.9 元深度报告包含人格深读、12 周路线、简历与面试话术；解锁后 1 年内可回看。</p></div>
+    <div class="card"><h3>再做测评</h3><p>先梳理现实条件，再比较候选方向；薪资是估算，需核实实际招聘要求。</p></div>
+    <div class="card"><h3>需要更深再付费</h3><p>先补充真实经历并免费预览；行动包提供经历草稿、面试提纲与 7 天任务，价格以购买页为准，旧报告权益保留。</p></div>
     <div class="card"><h3>数据会更新</h3><p>每月检查一次数据；发现明显偏差可通过 legal.html 里的邮箱反馈。</p></div>
   </div>
 </section>

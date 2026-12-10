@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>恢复已购报告｜重启图鉴</title>
+<title>恢复购买权益｜职业重启</title>
 <meta name="description" content="凭支付宝订单号恢复已购买的深度报告权益。" />
 <meta name="robots" content="noindex,follow" />
 <link rel="stylesheet" href="/css/guide.css" />
@@ -26,7 +26,7 @@
 <main class="wrap">
   <div class="restore-box">
     <span class="eyebrow">已购恢复</span>
-    <h1 style="font-size:28px">凭订单号恢复深度报告</h1>
+    <h1 style="font-size:28px">凭订单号恢复购买权益</h1>
     <p class="muted">清除浏览器数据、换设备或超过本机保存期后，可用支付宝订单号重新核验并恢复权益。订单号以 <b>CRB</b> 开头，共 20 位。</p>
     <label for="order">支付宝订单号</label>
     <input id="order" inputmode="text" autocomplete="off" placeholder="例如 CRB17300000000001234" maxlength="24" />
@@ -80,7 +80,7 @@
       }
       var unlock = { token: data.token, exp: tokenExp(data.token), via: 'pay', outTradeNo: order };
       localStorage.setItem('rb_unlock', JSON.stringify(unlock));
-      setMsg('已恢复权益。请返回首页重新完成一次测评，完成后即可查看深度报告。', true);
+      setMsg('已恢复权益。返回首页继续上次结果；若已换浏览器，可先导入私人诊断备份，或重新梳理。行动包与原报告均无需再次购买。', true);
       var a = document.createElement('a');
       a.className = 'btn';
       a.href = '/';

@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="baidu-site-verification" content="codeva-alaRzBzOPz" />
-  <title>重启人格图鉴 · 测测你适合重启成什么人</title>
-  <meta name="description" content="失业、转行、空窗、刚毕业，都不是终点，是一次换挡的机会。17 道题，180 个岗位、203 个城市的本地薪资与门槛参考，看看哪种活法最像下一个你。" />
-  <meta property="og:title" content="重启人格图鉴 · 测测你是哪种重启人格" />
-  <meta property="og:description" content="17 道题，约 100 秒，看清你在哪一种重启剧本里。作答默认保存在本机；仅 AI 摘要发送匿名画像。" />
+  <title>职业重启 · 把做过的事，变成下一步机会</title>
+  <meta name="description" content="有工作经历、离职、空窗或想转行，都不必从零开始。约 3 分钟，先梳理现实条件，再选方向、补充真实经历，免费看预览；需要时再购买「职业重启行动包」。" />
+  <meta property="og:title" content="职业重启 · 把做过的事，变成下一步机会" />
+  <meta property="og:description" content="约 3 分钟，先梳理现实条件，再选方向、补充真实经历，免费预览结果。作答与经历默认保存在本机；仅可选 AI 摘要发送原匿名画像。" />
   <meta property="og:image" content="/og-card.png" />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0B0B14" />
@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="./css/style.css?v=39" />
+  <link rel="stylesheet" href="./css/style.css?v=40" />
 </head>
 <body>
   <!-- Google Tag Manager：先建 dataLayer，等首屏空闲后再加载容器，避免抢首屏带宽 -->
@@ -49,7 +49,7 @@
       @keyframes lrun{0%{transform:translateX(-115%)}100%{transform:translateX(290%)}}
     </style>
     <div class="l-box">
-      <p class="l-title">重启人格图鉴</p>
+      <p class="l-title">职业重启</p>
       <div class="l-bar"><i></i></div>
       <p class="l-sub">CHECKING YOUR REBOOT KIT</p>
     </div>
@@ -67,18 +67,26 @@
 
     <!-- ============ 封面 ============ -->
     <section id="sc-cover" class="screen active" aria-label="封面">
-      <p class="cover-kicker">人生重启 · 人格图鉴 №01</p>
-      <h1 class="cover-title">测测你的<br /><span class="grad">重启人格</span></h1>
+      <p class="cover-kicker">职业重启 · 行动指南 №01</p>
+      <h1 class="cover-title">把做过的事，<br /><span class="grad">变成下一步机会</span></h1>
       <p class="cover-sub">
-        被裁、转行、裸辞、空窗、刚毕业——这些词听起来像终点，<br />
-        其实只是给你的一次换挡机会。<br />
-        <b>17 道题，约 100 秒</b>，看看哪种活法最像下一个你。
+        有行政、客服或运营经历，正在离职、空窗或转行？<br />
+        <b>14 项梳理，约 3 分钟</b>：先梳理现实条件，再选方向、补充真实经历，免费看预览；<br />
+        需要时再购买「职业重启行动包」。
       </p>
-      <button id="btn-start" class="btn btn-primary btn-lg">开始重启 <span class="arr">→</span></button>
+      <button id="btn-start" class="btn btn-primary btn-lg">开始梳理 <span class="arr">→</span></button>
+      <button id="btn-import-draft" type="button" class="btn btn-ghost">导入我的诊断备份</button>
+      <input id="import-draft-input" type="file" accept="application/json" hidden />
       <p class="cover-guide"><a href="/guide/">先看岗位与城市图鉴 →</a></p>
-      <p class="cover-stat">内测版 · 你的结果只保存在本机</p>
+      <p class="cover-stat">内测版 · 免费结果无需登录即可查看 · 行动包 <b data-price>价格加载中</b>，先预览再购买 · 结果只保存在本机</p>
+      <details class="cover-sample">
+        <summary>看一个简单样例</summary>
+        <p><b>你的自述：</b>做过客服，日常处理客户投诉，也整理过常见问题 FAQ。</p>
+        <p><b>对照目标岗位（以「客户成功 / 售后支持」为例）：</b>投诉处理可以对应沟通与情绪安抚，FAQ 整理可以对应流程沉淀与文档能力；这些是能写进简历的真实经历，还需要补充你实际负责的范围与具体做法。</p>
+        <p class="note">这是写法示例，不是真实成功案例；我们不会替你编造业绩数字，也不承诺就业结果。</p>
+      </details>
       <p class="cover-last" id="cover-last" hidden>上一次的你：<b id="cover-last-name"></b></p>
-      <p class="cover-legal">本测试为趣味性格探索，不构成医疗、心理诊断或就业承诺。结果仅供参考。<br /><a href="/legal.html#terms" target="_blank" rel="noopener">用户协议</a> · <a href="/legal.html#privacy" target="_blank" rel="noopener">隐私政策</a></p>
+      <p class="cover-legal">职业方向建议需结合真实招聘要求核实，不构成就业承诺。免费结果可直接查看，付费内容的价格以下单页与支付页显示为准。<br /><a href="/legal.html#terms" target="_blank" rel="noopener">用户协议</a> · <a href="/legal.html#privacy" target="_blank" rel="noopener">隐私政策</a></p>
     </section>
 
     <!-- ============ 答题 ============ -->
@@ -86,7 +94,7 @@
       <header class="quiz-top">
         <button id="btn-back" class="icon-btn" aria-label="返回首页">←</button>
         <ol id="progress-dots" class="dots" aria-hidden="true"></ol>
-        <p class="quiz-stage" id="quiz-stage">第 1 / 17 弹</p>
+        <p class="quiz-stage" id="quiz-stage">第 1 / 14 项</p>
       </header>
       <div id="q-panel" class="q-panel"><!-- 由 JS 渲染 --></div>
     </section>
@@ -104,11 +112,11 @@
       <div id="res-body" class="res-body"><!-- 由 JS 渲染 --></div>
     </section>
 
-    <!-- ============ 深度报告 ============ -->
-    <section id="sc-report" class="screen" aria-label="深度报告">
+    <!-- ============ 职业重启行动包 ============ -->
+    <section id="sc-report" class="screen" aria-label="职业重启行动包">
       <header class="report-top">
         <button id="report-back" class="icon-btn" aria-label="返回结果">←</button>
-        <span class="report-title">深度报告</span>
+        <span class="report-title">职业重启行动包</span>
       </header>
       <div id="report-body" class="report-body"><!-- 由 JS 渲染 --></div>
     </section>
@@ -131,7 +139,7 @@
 
   <div id="toast" class="toast" aria-live="polite"></div>
 
-  <script src="./js/data.js?v=35"></script>
-  <script src="./js/app.js?v=53"></script>
+  <script src="./js/data.js?v=36"></script>
+  <script src="./js/app.js?v=54"></script>
 </body>
 </html>

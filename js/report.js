@@ -223,7 +223,7 @@
             </div>`;
           }).join('')}
         </div>
-        <p class="rep-note">以上为你的相对强弱分（82–98），只用于比较你自己六个维度的先后，不代表绝对水平。</p>
+        <p class="rep-note">以上为趣味自评归一化分值（0–100），不代表能力水平，不用于判定职业资格。</p>
 
         <h4 class="rep-h4">同类型的人，怎么走过这段路</h4>
         <div class="rep-cases">
@@ -281,7 +281,7 @@
             <div class="rep-fbs">
               ${Object.entries(fb).map(([k]) => bar(k, fbScores[k])).join('')}
             </div>
-            <p class="rep-note">以上分数按本次作答的相对强弱归一化到 82–98。评分口径：技能重合看你会的手艺，行业迁移看${isFresh ? '你的兴趣/专业与这个方向的距离' : '你上一段经历能不能复用'}，性格延续看你做得顺不顺手，市场时机看岗位供需，投入可行看你每周能挤出多少时间，城市匹配看你选的城市和本地产业，原型契合看这个岗位与「${esc(arc.cn)}」画像的重合度。</p>
+            <p class="rep-note">内部参考分仅用于比较候选，不代表能力水平或录用概率。新版依据技能自述交集、行业关联、投入时间和城市标签；原报告中的历史指标仅供回看。</p>
 
             <h4>12 周路线（${esc(plan.pace.label)}）</h4>
             <p class="rep-note">${esc(plan.pace.hint)}</p>
@@ -292,7 +292,7 @@
             <h4>需要补的手艺</h4>
             <p>${(c.gapSkills && c.gapSkills.length)
               ? `你目前缺的是 <b>${c.gapSkills.map(skillLabel).map(esc).join('、')}</b>。建议按岗位任务拆成 2–3 个小练习：先跟着教程做一遍，再在真实任务里独立完成一次，最后把过程整理成可展示的作品。`
-              : '关键手艺你已经齐了，缺的只是把它们打包成作品和案例。'}</p>
+              : '自评技能与岗位有交集，但实际熟练度与招聘要求仍需验证。'}</p>
 
             <h4>${isFresh ? '经历改写示例' : '简历改写示例'}</h4>
             <blockquote class="rep-resume">${resumeSample(c, p)}</blockquote>
@@ -352,6 +352,8 @@
           <br /><a href="/legal.html#terms" target="_blank" rel="noopener">用户协议</a> · <a href="/legal.html#privacy" target="_blank" rel="noopener">隐私政策</a>
         </p>
       </section>`;
+
+    if (r.version === 2) return `<p class="rep-note">以下是 12 周通用参考附录；请先完成行动包的一周验证，再决定是否采用长期计划。新版诊断不生成人格判断。</p>${sec2}${sec3}`;
 
     return `
       <div class="rep-cover">

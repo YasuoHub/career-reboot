@@ -3,7 +3,7 @@
     { "source": "/api/(.*)", "destination": "/api/$1" },
     { "source": "/guide", "destination": "/guide/index.html" },
     { "source": "/guide/", "destination": "/guide/index.html" },
-    { "source": "/((?!api/|guide/|restore\\.html|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
+    { "source": "/((?!api/|guide/|restore\\.html|legal\\.html|robots\\.txt|sitemap\\.xml).*)", "destination": "/index.html" }
   ],
   "headers": [
     {
