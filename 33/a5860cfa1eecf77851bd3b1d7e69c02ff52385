@@ -1,0 +1,525 @@
+README.md
+  s_66debc8d1b016b::t_fd45c33091eca6 1,3,5,7-14,16-24,26,28-35
+  s_66debc8d1b016b::t_4a1c60b1a69b2f 36,38,94,99-100,107
+docs/支付与变现现状.md
+  s_66debc8d1b016b::t_fd45c33091eca6 1,3
+  s_66debc8d1b016b::t_f3efe943811ecc 9,11,67,69,71,101
+docs/行动包产品与运营验证.md
+  s_66debc8d1b016b::t_c43cb89bb248d1 1-68
+js/app.js
+  s_66debc8d1b016b::t_26a596f0338b73 10,42,74-76,80-87,119-126
+  s_66debc8d1b016b::t_4dfe3d7504056c 77-79,164
+  s_66debc8d1b016b::t_5360a7338620e2 208,218
+  s_66debc8d1b016b::t_6853137823a488 20-21
+  s_66debc8d1b016b::t_0d205b623e2f89 352,401,405-406,453-461,507,522,526,530,537,541,545,549-560,564,569-571,577-578,581,598,607,609,630-631,633,635-660,662-680,683-731,756,814,818,836-837,839-842,846,883,919,925-931,933,936-939,943-994,998,1001-1002,1011-1014,1020,1302-1306,1330,1362,1381,1386,1400,1402,1408-1409,1446,1457-1505,1507-1508
+js/action-kit.js
+  s_66debc8d1b016b::t_b9fc654628f90d 1-58
+tests/action-flow.cjs
+  s_66debc8d1b016b::t_4dfe3d7504056c 1-35,44-82,88-103,105,108-109,111-122,128-137,149-169,179-182
+  s_66debc8d1b016b::t_fa5767949b0e0f 36-43,83-87,104,106-107,110,123-127,138-148,170-178
+index.html
+  s_66debc8d1b016b::t_4dfe3d7504056c 9-10
+  s_66debc8d1b016b::t_791b52a7101217 7-8,19,52,70-71,73-75,77-79,81-87,89,97,115-116,119,142-143
+css/style.css
+  s_66debc8d1b016b::t_09109313d3e333 1126-1167
+guide/cities/上海.html
+  s_66debc8d1b016b::t_7d7b884837fe71 16,22,28,64,66,81-83
+guide/cities/东莞.html
+  s_66debc8d1b016b::t_a8d088d926e031 16,22,28,64,66,81-83
+guide/cities/佛山.html
+  s_66debc8d1b016b::t_7fca57d07409f7 16,22,28,64,66,81-83
+guide/cities/北京.html
+  s_66debc8d1b016b::t_eb9a43127d9256 16,22,28,64,66,81-83
+guide/cities/南京.html
+  s_66debc8d1b016b::t_8f86549c3f9523 16,22,28,64,66,81-83
+guide/cities/南宁.html
+  s_66debc8d1b016b::t_f8e0409c888d4b 16,22,28,64,66,81-83
+guide/cities/南昌.html
+  s_66debc8d1b016b::t_a329f4f7c6de0f 16,22,28,64,66,81-83
+guide/cities/南通.html
+  s_66debc8d1b016b::t_297db126898fad 16,22,28,64,66,81-83
+guide/cities/厦门.html
+  s_66debc8d1b016b::t_91f56633be0f4d 16,22,28,64,66,81-83
+guide/cities/合肥.html
+  s_66debc8d1b016b::t_2b74a486e75c45 16,22,28,64,66,81-83
+guide/cities/哈尔滨.html
+  s_66debc8d1b016b::t_4e24c6babf06cf 16,22,28,64,66,81-83
+guide/cities/嘉兴.html
+  s_66debc8d1b016b::t_b2be6dc5c88357 16,22,28,64,66,81-83
+guide/cities/大连.html
+  s_66debc8d1b016b::t_2e502245fd4820 16,22,28,64,66,81-83
+guide/cities/天津.html
+  s_66debc8d1b016b::t_49fe2832f58a96 16,22,28,64,66,81-83
+guide/cities/宁波.html
+  s_66debc8d1b016b::t_defa118df054dd 16,22,28,64,66,81-83
+guide/cities/常州.html
+  s_66debc8d1b016b::t_09026e3f771076 16,22,28,64,66,81-83
+guide/cities/广州.html
+  s_66debc8d1b016b::t_366a42135aac59 16,22,28,64,66,81-83
+guide/cities/徐州.html
+  s_66debc8d1b016b::t_5aadd3a820d7da 16,22,28,64,66,81-83
+guide/cities/成都.html
+  s_66debc8d1b016b::t_ba0f37a6eb4030 16,22,28,64,66,81-83
+guide/cities/无锡.html
+  s_66debc8d1b016b::t_9ea2bcef4a8692 16,22,28,64,66,81-83
+guide/cities/昆明.html
+  s_66debc8d1b016b::t_1d67e617139670 16,22,28,64,66,81-83
+guide/cities/杭州.html
+  s_66debc8d1b016b::t_4425826b2d5010 16,22,28,64,66,81-83
+guide/cities/武汉.html
+  s_66debc8d1b016b::t_4744fa37503167 16,22,28,64,66,81-83
+guide/cities/沈阳.html
+  s_66debc8d1b016b::t_679af99dc79a56 16,22,28,64,66,81-83
+guide/cities/洛阳.html
+  s_66debc8d1b016b::t_1528453d889d79 16,22,28,64,66,81-83
+guide/cities/济南.html
+  s_66debc8d1b016b::t_8598d6ca6ed273 16,22,28,64,66,81-83
+guide/cities/深圳.html
+  s_66debc8d1b016b::t_656b04d5fc8a24 16,22,28,64,66,81-83
+guide/cities/温州.html
+  s_66debc8d1b016b::t_f3e6c5b6aa344e 16,22,28,64,66,81-83
+guide/cities/烟台.html
+  s_66debc8d1b016b::t_1fb98b51f9069c 16,22,28,64,66,81-83
+guide/cities/福州.html
+  s_66debc8d1b016b::t_e6727dd34a8de5 16,22,28,64,66,81-83
+guide/cities/绍兴.html
+  s_66debc8d1b016b::t_d97b2e09d20f16 16,22,28,64,66,81-83
+guide/cities/苏州.html
+  s_66debc8d1b016b::t_788e79369c178d 16,22,28,64,66,81-83
+guide/cities/西安.html
+  s_66debc8d1b016b::t_26d088a5797763 16,22,28,64,66,81-83
+guide/cities/贵阳.html
+  s_66debc8d1b016b::t_cbbf2f51ee88ab 16,22,28,64,66,81-83
+guide/cities/郑州.html
+  s_66debc8d1b016b::t_cde4e6fa559cd8 16,22,28,64,66,81-83
+guide/cities/重庆.html
+  s_66debc8d1b016b::t_81b59bfa67e636 16,22,28,64,66,81-83
+guide/cities/金华.html
+  s_66debc8d1b016b::t_fe7bc4a4ade727 16,22,28,64,66,81-83
+guide/cities/长春.html
+  s_66debc8d1b016b::t_8cf43861a4e8a0 16,22,28,64,66,81-83
+guide/cities/长沙.html
+  s_66debc8d1b016b::t_49208421e9aee7 16,22,28,64,66,81-83
+guide/cities/青岛.html
+  s_66debc8d1b016b::t_cc822bcc9c77b5 16,22,28,64,66,81-83
+guide/index.html
+  s_66debc8d1b016b::t_4a9ab16da4c6b0 16,21,27,41,67-68,75-77
+guide/jobs/1-001-餐饮店长.html
+  s_66debc8d1b016b::t_8d9e7b0bbae5c0 16,22,28,82,98-100
+guide/jobs/1-002-零售店长.html
+  s_66debc8d1b016b::t_d83d2296ebaeae 16,22,28,82,98-100
+guide/jobs/1-003-连锁门店督导.html
+  s_66debc8d1b016b::t_da96b1d1c5b62e 16,22,28,82,98-100
+guide/jobs/1-004-咖啡茶饮店长.html
+  s_66debc8d1b016b::t_872ec29e935b6b 16,22,28,82,98-100
+guide/jobs/1-005-生产班组长.html
+  s_66debc8d1b016b::t_06cae71f55a28c 16,22,28,82,98-100
+guide/jobs/1-006-仓储主管.html
+  s_66debc8d1b016b::t_272b1a146e23ee 16,22,28,82,98-100
+guide/jobs/1-007-车间主任.html
+  s_66debc8d1b016b::t_77c31af8218ef7 16,22,28,82,98-100
+guide/jobs/1-008-装修项目经理.html
+  s_66debc8d1b016b::t_fe5aa91408dc48 16,22,28,82,98-100
+guide/jobs/1-009-活动项目经理.html
+  s_66debc8d1b016b::t_01feede46a1fc4 16,22,28,82,98-100
+guide/jobs/1-010-酒店前厅经理.html
+  s_66debc8d1b016b::t_1cc5d525ff1bee 16,22,28,82,98-100
+guide/jobs/1-011-物业项目经理.html
+  s_66debc8d1b016b::t_afe835feaa0b9b 16,22,28,82,98-100
+guide/jobs/1-012-家政团队主管.html
+  s_66debc8d1b016b::t_08d581ba434521 16,22,28,82,98-100
+guide/jobs/1-013-电商仓库主管.html
+  s_66debc8d1b016b::t_dbaa4e598594c7 16,22,28,82,98-100
+guide/jobs/2-001-前端开发工程师.html
+  s_66debc8d1b016b::t_5c5309fba6a7a2 16,22,28,82,98-100
+guide/jobs/2-002-Java-后端开发.html
+  s_66debc8d1b016b::t_d49aff9f90749a 16,22,28,82,98-100
+guide/jobs/2-003-数据分析师.html
+  s_66debc8d1b016b::t_c8bf5bb328ce91 16,22,28,82,98-100
+guide/jobs/2-004-AI-应用工程师.html
+  s_66debc8d1b016b::t_f2b5937cdc9a40 16,22,28,82,98-100
+guide/jobs/2-005-测试工程师.html
+  s_66debc8d1b016b::t_ceef5b2c1fb6d9 16,22,28,82,98-100
+guide/jobs/2-006-运维实施顾问.html
+  s_66debc8d1b016b::t_a0dd19e0b4626f 16,22,28,82,98-100
+guide/jobs/2-007-产品经理.html
+  s_66debc8d1b016b::t_6018049ab90b95 16,22,28,82,98-100
+guide/jobs/2-008-平面设计师.html
+  s_66debc8d1b016b::t_218aef153663e3 16,22,28,82,98-100
+guide/jobs/2-009-UIUX-设计师.html
+  s_66debc8d1b016b::t_a9ad5d386e70d6 16,22,28,82,98-100
+guide/jobs/2-010-室内设计师.html
+  s_66debc8d1b016b::t_78eeb7aa95bcea 16,22,28,82,98-100
+guide/jobs/2-011-电商视觉设计师.html
+  s_66debc8d1b016b::t_b020c91e196446 16,22,28,82,98-100
+guide/jobs/2-012-会计.html
+  s_66debc8d1b016b::t_e75419963a4ef4 16,22,28,82,98-100
+guide/jobs/2-013-出纳.html
+  s_66debc8d1b016b::t_6e20bec5a92e74 16,22,28,82,98-100
+guide/jobs/2-014-税务专员.html
+  s_66debc8d1b016b::t_38fc3084417672 16,22,28,82,98-100
+guide/jobs/2-015-财务-BP.html
+  s_66debc8d1b016b::t_849d12c64be0e2 16,22,28,82,98-100
+guide/jobs/2-016-课程顾问.html
+  s_66debc8d1b016b::t_99c1f9c558d458 16,22,28,82,98-100
+guide/jobs/2-017-教务老师.html
+  s_66debc8d1b016b::t_83d9b0d34afae7 16,22,28,82,98-100
+guide/jobs/2-018-研学导师.html
+  s_66debc8d1b016b::t_c046aca4860c6f 16,22,28,82,98-100
+guide/jobs/2-019-职业技能培训师.html
+  s_66debc8d1b016b::t_e2592804e7ac5a 16,22,28,82,98-100
+guide/jobs/2-020-护士.html
+  s_66debc8d1b016b::t_fba667dce47c23 16,22,28,82,98-100
+guide/jobs/2-021-口腔助理.html
+  s_66debc8d1b016b::t_131440b4fcc1d2 16,22,28,82,98-100
+guide/jobs/2-022-验光师.html
+  s_66debc8d1b016b::t_9e25f54d846b06 16,22,28,82,98-100
+guide/jobs/2-023-康复治疗助理.html
+  s_66debc8d1b016b::t_367d0fcc4887eb 16,22,28,82,98-100
+guide/jobs/2-024-电气工程师.html
+  s_66debc8d1b016b::t_e14a39a9b04eea 16,22,28,82,98-100
+guide/jobs/2-025-机械工程师.html
+  s_66debc8d1b016b::t_c0a890d950a411 16,22,28,82,98-100
+guide/jobs/2-026-建筑设计师.html
+  s_66debc8d1b016b::t_cbda0ef954a64f 16,22,28,82,98-100
+guide/jobs/2-027-造价员.html
+  s_66debc8d1b016b::t_aef842ae706c13 16,22,28,82,98-100
+guide/jobs/2-028-新媒体运营.html
+  s_66debc8d1b016b::t_b4b087df66b01f 16,22,28,82,98-100
+guide/jobs/2-029-品牌策划.html
+  s_66debc8d1b016b::t_d5845b59aa2b56 16,22,28,82,98-100
+guide/jobs/2-030-招聘顾问.html
+  s_66debc8d1b016b::t_b06c22758be0dd 16,22,28,82,98-100
+guide/jobs/2-031-企业合规专员.html
+  s_66debc8d1b016b::t_23a9915dd84832 16,22,28,82,98-100
+guide/jobs/2-032-法务助理.html
+  s_66debc8d1b016b::t_46db8f48ee105c 16,22,28,82,98-100
+guide/jobs/3-001-行政专员.html
+  s_66debc8d1b016b::t_e21823c70cdc6b 16,22,28,82,98-100
+guide/jobs/3-002-人事专员.html
+  s_66debc8d1b016b::t_5c21fcc6b98345 16,22,28,82,98-100
+guide/jobs/3-003-招聘助理.html
+  s_66debc8d1b016b::t_1062cef4a6bb04 16,22,28,82,98-100
+guide/jobs/3-004-薪酬社保专员.html
+  s_66debc8d1b016b::t_86f48fca0e891b 16,22,28,82,98-100
+guide/jobs/3-005-客服专员.html
+  s_66debc8d1b016b::t_80a05ab0a05901 16,22,28,82,98-100
+guide/jobs/3-006-售后专员.html
+  s_66debc8d1b016b::t_54c6bff69b674c 16,22,28,82,98-100
+guide/jobs/3-007-物业客服.html
+  s_66debc8d1b016b::t_15955ae9cdd39a 16,22,28,82,98-100
+guide/jobs/3-008-银行柜员.html
+  s_66debc8d1b016b::t_27c7909e971a5b 16,22,28,82,98-100
+guide/jobs/3-009-前台接待.html
+  s_66debc8d1b016b::t_ead1395de901be 16,22,28,82,98-100
+guide/jobs/3-010-采购助理.html
+  s_66debc8d1b016b::t_3cf57096479091 16,22,28,82,98-100
+guide/jobs/3-011-外贸跟单.html
+  s_66debc8d1b016b::t_e093a9b208acfe 16,22,28,82,98-100
+guide/jobs/3-012-单证员.html
+  s_66debc8d1b016b::t_1fb0fadc643221 16,22,28,82,98-100
+guide/jobs/3-013-仓储统计员.html
+  s_66debc8d1b016b::t_1a851b11419493 16,22,28,82,98-100
+guide/jobs/3-014-保险内勤.html
+  s_66debc8d1b016b::t_23dbfc0608b506 16,22,28,82,98-100
+guide/jobs/3-015-数据标注员.html
+  s_66debc8d1b016b::t_a6bca69b8fbea3 16,22,28,82,98-100
+guide/jobs/3-016-档案管理员.html
+  s_66debc8d1b016b::t_ffa972eb39a403 16,22,28,82,98-100
+guide/jobs/3-017-社区网格员.html
+  s_66debc8d1b016b::t_6ceaff50166c0e 16,22,28,82,98-100
+guide/jobs/3-018-调度员.html
+  s_66debc8d1b016b::t_c35c4cdc4d16f3 16,22,28,82,98-100
+guide/jobs/4-001-火锅店服务员.html
+  s_66debc8d1b016b::t_8de26560ec9bba 16,22,28,82,98-100
+guide/jobs/4-002-甜品饮品店员.html
+  s_66debc8d1b016b::t_e3fad88395d386 16,22,28,82,98-100
+guide/jobs/4-003-咖啡师.html
+  s_66debc8d1b016b::t_8575a03d875caa 16,22,28,82,98-100
+guide/jobs/4-004-快餐食堂服务员.html
+  s_66debc8d1b016b::t_171214a4930ad4 16,22,28,82,98-100
+guide/jobs/4-005-正餐服务员.html
+  s_66debc8d1b016b::t_3674dd544f793b 16,22,28,82,98-100
+guide/jobs/4-006-宴会服务员.html
+  s_66debc8d1b016b::t_be9e6708b1939f 16,22,28,82,98-100
+guide/jobs/4-007-后厨配菜打荷.html
+  s_66debc8d1b016b::t_cc2ebd41273c59 16,22,28,82,98-100
+guide/jobs/4-008-面点师.html
+  s_66debc8d1b016b::t_f579ec72b918ea 16,22,28,82,98-100
+guide/jobs/4-009-烘焙师.html
+  s_66debc8d1b016b::t_c40ec2ebd1113a 16,22,28,82,98-100
+guide/jobs/4-010-外卖打包出餐员.html
+  s_66debc8d1b016b::t_a7d616d6ed94f3 16,22,28,82,98-100
+guide/jobs/4-011-酒店前台.html
+  s_66debc8d1b016b::t_0f5f6a1b8cb969 16,22,28,82,98-100
+guide/jobs/4-012-客房服务员.html
+  s_66debc8d1b016b::t_7766fa5f8234f6 16,22,28,82,98-100
+guide/jobs/4-013-民宿管家.html
+  s_66debc8d1b016b::t_262d8c23ced0a2 16,22,28,82,98-100
+guide/jobs/4-014-酒店礼宾.html
+  s_66debc8d1b016b::t_6e6125bda20ec6 16,22,28,82,98-100
+guide/jobs/4-015-酒店保洁.html
+  s_66debc8d1b016b::t_b3dc1f6616e4be 16,22,28,82,98-100
+guide/jobs/4-016-便利店店员.html
+  s_66debc8d1b016b::t_1e26b01f355eaf 16,22,28,82,98-100
+guide/jobs/4-017-超市理货员.html
+  s_66debc8d1b016b::t_65bacddaaa295f 16,22,28,82,98-100
+guide/jobs/4-018-母婴店员.html
+  s_66debc8d1b016b::t_432ba82cd2b7ce 16,22,28,82,98-100
+guide/jobs/4-019-家电导购.html
+  s_66debc8d1b016b::t_1478833f447a94 16,22,28,82,98-100
+guide/jobs/4-020-服饰导购.html
+  s_66debc8d1b016b::t_78044708485ba9 16,22,28,82,98-100
+guide/jobs/4-021-药店店员.html
+  s_66debc8d1b016b::t_ef401fbe77de1e 16,22,28,82,98-100
+guide/jobs/4-022-水果店员.html
+  s_66debc8d1b016b::t_31034120052187 16,22,28,82,98-100
+guide/jobs/4-023-收银员.html
+  s_66debc8d1b016b::t_1746e36dd53717 16,22,28,82,98-100
+guide/jobs/4-024-花店店员.html
+  s_66debc8d1b016b::t_1d2ac95ef157c7 16,22,28,82,98-100
+guide/jobs/4-025-快递分拣员.html
+  s_66debc8d1b016b::t_84eca8721c4273 16,22,28,82,98-100
+guide/jobs/4-026-快递驿站店员.html
+  s_66debc8d1b016b::t_be08b9185afa4b 16,22,28,82,98-100
+guide/jobs/4-027-外卖骑手.html
+  s_66debc8d1b016b::t_95fd37ce585478 16,22,28,82,98-100
+guide/jobs/4-028-同城跑腿.html
+  s_66debc8d1b016b::t_919e30175c26c5 16,22,28,82,98-100
+guide/jobs/4-029-代驾司机.html
+  s_66debc8d1b016b::t_7a1337c2841ff2 16,22,28,82,98-100
+guide/jobs/4-030-货运司机.html
+  s_66debc8d1b016b::t_52c095593fc009 16,22,28,82,98-100
+guide/jobs/4-031-网约车司机.html
+  s_66debc8d1b016b::t_bc9f2ef78b12b0 16,22,28,82,98-100
+guide/jobs/4-032-家政保洁.html
+  s_66debc8d1b016b::t_3ac9cce1ae48a8 16,22,28,82,98-100
+guide/jobs/4-033-整理收纳师.html
+  s_66debc8d1b016b::t_78fea36ed4fd6a 16,22,28,82,98-100
+guide/jobs/4-034-月嫂.html
+  s_66debc8d1b016b::t_51d941a0fc2e34 16,22,28,82,98-100
+guide/jobs/4-035-育儿嫂.html
+  s_66debc8d1b016b::t_ebfebaa1a0fba2 16,22,28,82,98-100
+guide/jobs/4-036-养老护理员.html
+  s_66debc8d1b016b::t_0f08eb1d30a07f 16,22,28,82,98-100
+guide/jobs/4-037-美发助理.html
+  s_66debc8d1b016b::t_57805adbb8d081 16,22,28,82,98-100
+guide/jobs/4-038-发型师.html
+  s_66debc8d1b016b::t_6c765ce06ef5e5 16,22,28,82,98-100
+guide/jobs/4-039-美甲师.html
+  s_66debc8d1b016b::t_b6db52a4f26946 16,22,28,82,98-100
+guide/jobs/4-040-美容师.html
+  s_66debc8d1b016b::t_cea9ca46974228 16,22,28,82,98-100
+guide/jobs/4-041-洗车工.html
+  s_66debc8d1b016b::t_80c149fd0af13c 16,22,28,82,98-100
+guide/jobs/4-042-汽修学徒.html
+  s_66debc8d1b016b::t_54c2682b469dab 16,22,28,82,98-100
+guide/jobs/4-043-新能源汽车维修.html
+  s_66debc8d1b016b::t_3df6f0e59647da 16,22,28,82,98-100
+guide/jobs/4-044-汽车美容贴膜.html
+  s_66debc8d1b016b::t_346fba4a5ec259 16,22,28,82,98-100
+guide/jobs/5-001-蔬菜种植工.html
+  s_66debc8d1b016b::t_61fe4050ebc2d3 16,22,28,82,98-100
+guide/jobs/5-002-果园管理.html
+  s_66debc8d1b016b::t_dda6d0c2c7ebea 16,22,28,82,98-100
+guide/jobs/5-003-花卉园艺师.html
+  s_66debc8d1b016b::t_9c5f892a4f0e6d 16,22,28,82,98-100
+guide/jobs/5-004-茶叶采摘加工.html
+  s_66debc8d1b016b::t_d198d7109b73a1 16,22,28,82,98-100
+guide/jobs/5-005-生猪养殖.html
+  s_66debc8d1b016b::t_df29cdcb05b19d 16,22,28,82,98-100
+guide/jobs/5-006-水产养殖.html
+  s_66debc8d1b016b::t_07768b76f34407 16,22,28,82,98-100
+guide/jobs/5-007-家禽养殖.html
+  s_66debc8d1b016b::t_cf8ac3efcd51f6 16,22,28,82,98-100
+guide/jobs/5-008-蜜蜂养殖.html
+  s_66debc8d1b016b::t_18283ad634c886 16,22,28,82,98-100
+guide/jobs/5-009-农产品电商.html
+  s_66debc8d1b016b::t_4e985f704d48be 16,22,28,82,98-100
+guide/jobs/5-010-农产品质检.html
+  s_66debc8d1b016b::t_741878efafdca9 16,22,28,82,98-100
+guide/jobs/5-011-农机手.html
+  s_66debc8d1b016b::t_56aa050c80702d 16,22,28,82,98-100
+guide/jobs/5-012-农资店员.html
+  s_66debc8d1b016b::t_787d714d0f130d 16,22,28,82,98-100
+guide/jobs/5-013-园林绿化工.html
+  s_66debc8d1b016b::t_37bc50e67295e6 16,22,28,82,98-100
+guide/jobs/5-014-苗木养护.html
+  s_66debc8d1b016b::t_6ee8d2038aab78 16,22,28,82,98-100
+guide/jobs/5-015-食用菌种植.html
+  s_66debc8d1b016b::t_7b7fa85d58ee72 16,22,28,82,98-100
+guide/jobs/5-016-农机维修.html
+  s_66debc8d1b016b::t_f87854ad84555f 16,22,28,82,98-100
+guide/jobs/6-001-SMT-操作员.html
+  s_66debc8d1b016b::t_f514a998920dc5 16,22,28,82,98-100
+guide/jobs/6-002-电子装配工.html
+  s_66debc8d1b016b::t_a96329f7e90d36 16,22,28,82,98-100
+guide/jobs/6-003-线束加工.html
+  s_66debc8d1b016b::t_20fddd35f32110 16,22,28,82,98-100
+guide/jobs/6-004-电子测试员.html
+  s_66debc8d1b016b::t_f86358547cca60 16,22,28,82,98-100
+guide/jobs/6-005-CNC-操作员.html
+  s_66debc8d1b016b::t_eebff3eee3ffd1 16,22,28,82,98-100
+guide/jobs/6-006-车工.html
+  s_66debc8d1b016b::t_ff0b35a619ccc7 16,22,28,82,98-100
+guide/jobs/6-007-铣工.html
+  s_66debc8d1b016b::t_d4c069684410fb 16,22,28,82,98-100
+guide/jobs/6-008-焊工.html
+  s_66debc8d1b016b::t_30bcd0e2119727 16,22,28,82,98-100
+guide/jobs/6-009-钳工.html
+  s_66debc8d1b016b::t_e7d9aa9da12eb7 16,22,28,82,98-100
+guide/jobs/6-010-注塑工.html
+  s_66debc8d1b016b::t_7f8a8efc176bc9 16,22,28,82,98-100
+guide/jobs/6-011-模具钳工.html
+  s_66debc8d1b016b::t_c4e1e27f8fd984 16,22,28,82,98-100
+guide/jobs/6-012-模具设计助理.html
+  s_66debc8d1b016b::t_cd23745824775e 16,22,28,82,98-100
+guide/jobs/6-013-质检员.html
+  s_66debc8d1b016b::t_58605090e5223d 16,22,28,82,98-100
+guide/jobs/6-014-设备维护员.html
+  s_66debc8d1b016b::t_2b950e4284ec46 16,22,28,82,98-100
+guide/jobs/6-015-电子设备维修员.html
+  s_66debc8d1b016b::t_7a2bc7b969dd16 16,22,28,82,98-100
+guide/jobs/6-016-电工.html
+  s_66debc8d1b016b::t_444b953bae1d68 16,22,28,82,98-100
+guide/jobs/6-017-电池-Pack-装配.html
+  s_66debc8d1b016b::t_484657469636f3 16,22,28,82,98-100
+guide/jobs/6-018-光伏组件生产.html
+  s_66debc8d1b016b::t_f1e2920b69c81b 16,22,28,82,98-100
+guide/jobs/6-019-充电桩安装.html
+  s_66debc8d1b016b::t_b2223643a7e488 16,22,28,82,98-100
+guide/jobs/6-020-服装缝纫工.html
+  s_66debc8d1b016b::t_776af90ac27179 16,22,28,82,98-100
+guide/jobs/6-021-家具木工.html
+  s_66debc8d1b016b::t_45ef15b82da10d 16,22,28,82,98-100
+guide/jobs/6-022-食品加工.html
+  s_66debc8d1b016b::t_77463f684846d2 16,22,28,82,98-100
+guide/jobs/6-023-印刷操作.html
+  s_66debc8d1b016b::t_9ca9bc7c737337 16,22,28,82,98-100
+guide/jobs/6-024-服装质检.html
+  s_66debc8d1b016b::t_f90ef259011c4b 16,22,28,82,98-100
+guide/jobs/6-025-包装工.html
+  s_66debc8d1b016b::t_9d530c6bd8afb4 16,22,28,82,98-100
+guide/jobs/6-026-仓库叉车工.html
+  s_66debc8d1b016b::t_dd02f1384d8a76 16,22,28,82,98-100
+guide/jobs/6-027-生产计划员.html
+  s_66debc8d1b016b::t_00c04c97fe10b6 16,22,28,82,98-100
+guide/jobs/6-028-家具安装工.html
+  s_66debc8d1b016b::t_5188514695d2fd 16,22,28,82,98-100
+guide/jobs/7-001-水电工.html
+  s_66debc8d1b016b::t_e210c83f4551bd 16,22,28,82,98-100
+guide/jobs/7-002-泥瓦工.html
+  s_66debc8d1b016b::t_2f13730b41eda0 16,22,28,82,98-100
+guide/jobs/7-003-木工.html
+  s_66debc8d1b016b::t_c475d6149484bf 16,22,28,82,98-100
+guide/jobs/7-004-油漆工.html
+  s_66debc8d1b016b::t_aa212de90fe4ce 16,22,28,82,98-100
+guide/jobs/7-005-防水工.html
+  s_66debc8d1b016b::t_69454c8ac2b60c 16,22,28,82,98-100
+guide/jobs/7-006-装修管家.html
+  s_66debc8d1b016b::t_7eb88ed55e776a 16,22,28,82,98-100
+guide/jobs/7-007-暖通空调安装.html
+  s_66debc8d1b016b::t_665f30731d8099 16,22,28,82,98-100
+guide/jobs/7-008-电梯安装.html
+  s_66debc8d1b016b::t_34b5d8d5114323 16,22,28,82,98-100
+guide/jobs/7-009-消防设施安装.html
+  s_66debc8d1b016b::t_40b86e960cb8dc 16,22,28,82,98-100
+guide/jobs/7-010-弱电智能家居安装.html
+  s_66debc8d1b016b::t_328a0e3fbdd0e5 16,22,28,82,98-100
+guide/jobs/7-011-幕墙安装.html
+  s_66debc8d1b016b::t_58dea20b28cdd9 16,22,28,82,98-100
+guide/jobs/7-012-施工员.html
+  s_66debc8d1b016b::t_affcee3b958e46 16,22,28,82,98-100
+guide/jobs/7-013-测量员.html
+  s_66debc8d1b016b::t_a225bc6f44e4fe 16,22,28,82,98-100
+guide/jobs/7-014-安全员.html
+  s_66debc8d1b016b::t_3fee1800522e88 16,22,28,82,98-100
+guide/jobs/7-015-监理员.html
+  s_66debc8d1b016b::t_ecf32ea1dcbb06 16,22,28,82,98-100
+guide/jobs/7-016-钢结构焊工.html
+  s_66debc8d1b016b::t_b2719dd58f41b0 16,22,28,82,98-100
+guide/jobs/7-017-市政施工员.html
+  s_66debc8d1b016b::t_089ee0b9f48216 16,22,28,82,98-100
+guide/jobs/8-001-无人机飞手.html
+  s_66debc8d1b016b::t_36e1d0834a26f4 16,22,28,82,98-100
+guide/jobs/8-002-直播运营.html
+  s_66debc8d1b016b::t_acf925306e4fc0 16,22,28,82,98-100
+guide/jobs/8-003-AI-训练师.html
+  s_66debc8d1b016b::t_0b27ab311de93f 16,22,28,82,98-100
+guide/jobs/8-004-碳排放管理员.html
+  s_66debc8d1b016b::t_b66d6a0d40407c 16,22,28,82,98-100
+guide/jobs/8-005-全媒体运营.html
+  s_66debc8d1b016b::t_2b34189105d9cc 16,22,28,82,98-100
+guide/jobs/8-006-跨境电商运营.html
+  s_66debc8d1b016b::t_1ff031f128d878 16,22,28,82,98-100
+guide/jobs/8-007-宠物美容师.html
+  s_66debc8d1b016b::t_21f0533b86a361 16,22,28,82,98-100
+guide/jobs/8-008-宠物寄养.html
+  s_66debc8d1b016b::t_a0b973568f8277 16,22,28,82,98-100
+guide/jobs/8-009-陪诊师.html
+  s_66debc8d1b016b::t_6521a325ce5967 16,22,28,82,98-100
+guide/jobs/8-010-婚庆策划.html
+  s_66debc8d1b016b::t_b717afc8410d87 16,22,28,82,98-100
+guide/jobs/8-011-二手数码鉴定师.html
+  s_66debc8d1b016b::t_2b4466550f85c0 16,22,28,82,98-100
+guide/jobs/8-012-社区团购团长.html
+  s_66debc8d1b016b::t_0cd05e78b3de3f 16,22,28,82,98-100
+guide/questions/q-01-35-laid-off.html
+  s_66debc8d1b016b::t_e0714da3c9ea9f 16,22,28,49-51,61-63
+guide/questions/q-02-long-gap.html
+  s_66debc8d1b016b::t_1bde0b101c67fd 16,22,28,49-51,61-63
+guide/questions/q-03-fresh-grad.html
+  s_66debc8d1b016b::t_b2c91b317fb6c0 16,22,28,49-51,61-63
+guide/questions/q-04-low-education.html
+  s_66debc8d1b016b::t_87d87455cdb244 16,22,28,49-51,61-63
+guide/questions/q-05-mom-return.html
+  s_66debc8d1b016b::t_fb07a226d311f5 16,22,28,49-51,61-63
+guide/questions/q-06-factory-exit.html
+  s_66debc8d1b016b::t_6c0cb4273a7815 16,22,28,49-51,61-63
+guide/questions/q-07-small-business.html
+  s_66debc8d1b016b::t_6ecedfe3fd124d 16,22,28,49-51,61-63
+guide/questions/q-08-ai-risk.html
+  s_66debc8d1b016b::t_100167414f77b3 16,22,28,49-51,61-63
+guide/questions/q-09-job-fit.html
+  s_66debc8d1b016b::t_927679ccff717e 16,22,28,49-51,61-63
+guide/questions/q-10-12-week-plan.html
+  s_66debc8d1b016b::t_ae5f6b985967e3 16,22,28,49-51,61-63
+guide/questions/q-11-resume.html
+  s_66debc8d1b016b::t_5fe018cd4faf17 16,22,28,49-51,61-63
+guide/questions/q-12-gap-interview.html
+  s_66debc8d1b016b::t_55a1cdaa12379a 16,22,28,49-51,61-63
+js/data.js
+  s_66debc8d1b016b::t_14821f9ef6fe74 95,171,218,234-246,248-249,468
+js/report.js
+  s_66debc8d1b016b::t_059ef189fc3206 226,284,295,356-357
+legal.html
+  s_66debc8d1b016b::t_f36af8d73d5932 6,71,74,78-79,91,135,139,161,199
+lib/alipay-orders.js
+  s_66debc8d1b016b::t_99dcf39ee4e2e3 21
+package.json
+  s_66debc8d1b016b::t_323c467856fc62 14,16-17
+restore.html
+  s_66debc8d1b016b::t_a2e6d9332cd8b5 6,29,83
+scripts/build-guide.mjs
+  s_66debc8d1b016b::t_e37312567e119a 346,352,359-361,445,472-473,527,529,554-555,591-593,612-613,638,664-665
+sitemap.xml
+  s_66debc8d1b016b::t_8f571257087e48 3-237
+vercel.json
+  s_66debc8d1b016b::t_1146ec95571183 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "33a5860cfa1eecf77851bd3b1d7e69c02ff52385",
+  "prompts": {},
+  "sessions": {
+    "s_66debc8d1b016b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25d86-0942-7b62-aeff-ec020acb697a",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lixiong <leox520@163.com>"
+    }
+  }
+}
