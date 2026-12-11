@@ -1,0 +1,37 @@
+index.html
+  s_66debc8d1b016b::t_ee222aff44686c 16
+  s_66debc8d1b016b::t_71f5210c16c282 39,42-43,45,67-96,106,151
+js/app.js
+  s_66debc8d1b016b::t_0c3afffbe8febc 20-21
+  s_8ddba5cd0f1ebc::t_8ee666d7474c93 635-641,643-650,652-655,684-690,706,963-965,967,1102
+css/experience.css
+  s_8ddba5cd0f1ebc::t_55dbdb72212135 1-1932
+js/action-kit.js
+  s_66debc8d1b016b::t_4b37c935beb3c2 34,38,43,47,49,51,54
+tests/action-flow.cjs
+  s_8ddba5cd0f1ebc::t_9dcb302bd1837e 31,44-50,52-54,72-77,91,100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "c5004e79c0a9c64d3b2ab71260dba7dabc7a7210",
+  "prompts": {},
+  "sessions": {
+    "s_66debc8d1b016b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25d86-0942-7b62-aeff-ec020acb697a",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lixiong <leox520@163.com>"
+    },
+    "s_8ddba5cd0f1ebc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a263d4-090e-7b10-b009-251ea3d962b1",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "lixiong <leox520@163.com>"
+    }
+  }
+}
