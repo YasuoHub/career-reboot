@@ -256,8 +256,7 @@
       </div>
       <div class="city-selected" id="city-selected"></div>
       <div class="city-groups" id="city-groups">${cityGroupsHtml(draft, '')}</div>
-      <div class="confirm-row"><button id="btn-city" class="btn btn-primary">确认城市（已选 ${draft.size}）</button></div>
-      ${qi > 0 ? '<button id="btn-prev-q" class="btn btn-ghost btn-prev">← 上一题</button>' : ''}`;
+      <div class="quiz-actions">${qi > 0 ? '<button id="btn-prev-q" class="btn btn-ghost btn-prev">上一题</button>' : ''}<div class="confirm-row"><button id="btn-city" class="btn btn-primary">确认城市（已选 ${draft.size}）</button></div></div>`;
 
     const selEl = panel.querySelector('#city-selected');
     const groupsEl = panel.querySelector('#city-groups');
@@ -319,13 +318,14 @@
     if (currentQi >= QUESTIONS.length) { finish(); return; }
     const q = QUESTIONS[currentQi];
     const panel = $('#q-panel');
+    screens.quiz.classList.toggle('has-confirm', !!(q.city || q.multi));
     if (!animate) panel.style.animation = 'none';
     [...dotsEl.children].forEach((d, i) => {
       d.className = (i < currentQi || (i === currentQi && answered(QUESTIONS[i]))) ? 'done' : (i === currentQi ? 'now' : '');
     });
-    $('#quiz-stage').textContent = `第 ${currentQi + 1} / ${QUESTIONS.length} 弹`;
+    $('#quiz-stage').textContent = `${currentQi + 1} / ${QUESTIONS.length}`;
 
-    if (q.city) { renderCityQuestion(q, panel, currentQi); return; }
+    if (q.city) { renderCityQuestion(q, panel, currentQi); window.scrollTo(0, 0); return; }
 
     const letters = 'ABCDEFGHIJKLMNO';
     if (q.multi) {
@@ -335,15 +335,15 @@
         <span class="q-tag">${q.tag} · 第 ${currentQi + 1} 问</span>
         <h2 class="q-text">${q.text}</h2>
         <div class="multi-opts">
-          ${q.opts.map((o, i) => `<button class="opt opt-chip${selArr.includes(i) ? ' sel' : ''}" data-i="${i}"><span class="opt-mark">${selArr.includes(i) ? '✓' : ''}</span><span>${o.t}</span></button>`).join('')}
+          ${q.opts.map((o, i) => `<button class="opt opt-chip${selArr.includes(i) ? ' sel' : ''}" data-i="${i}" aria-pressed="${selArr.includes(i)}"><span class="opt-mark">${selArr.includes(i) ? '✓' : ''}</span><span>${o.t}</span></button>`).join('')}
         </div>
-        <div class="confirm-row"><button id="btn-multi" class="btn btn-primary">确认本题（已选 ${draft.size}）</button></div>
-        ${currentQi > 0 ? '<button id="btn-prev-q" class="btn btn-ghost btn-prev">← 上一题</button>' : ''}`;
+        <div class="quiz-actions">${currentQi > 0 ? '<button id="btn-prev-q" class="btn btn-ghost btn-prev">上一题</button>' : ''}<div class="confirm-row"><button id="btn-multi" class="btn btn-primary">确认本题（已选 ${draft.size}）</button></div></div>`;
       panel.querySelectorAll('.opt-chip').forEach(btn =>
         btn.addEventListener('click', () => {
           const idx = +btn.dataset.i;
           draft.has(idx) ? draft.delete(idx) : draft.add(idx);
           btn.classList.toggle('sel', draft.has(idx));
+          btn.setAttribute('aria-pressed', draft.has(idx));
           btn.querySelector('.opt-mark').textContent = draft.has(idx) ? '✓' : '';
           $('#btn-multi').textContent = `确认本题（已选 ${draft.size}）`;
         }));
@@ -372,6 +372,7 @@
     }
     const prevBtn = panel.querySelector('#btn-prev-q');
     if (prevBtn) prevBtn.addEventListener('click', goPrevQ);
+    window.scrollTo(0, 0);
   }
 
   /* ---------- 16 型分类器 ---------- */
@@ -684,7 +685,8 @@
     previewScreen.innerHTML = `<header class="preview-header"><button id="preview-back" class="text-button">← 返回方向比较</button><span class="section-eyebrow">YOUR ACTION KIT</span></header>
       <div class="preview-heading"><p class="section-eyebrow">02 / 准备你的行动包</p><h1 class="action-heading">你的经历，<br>值得被好好表达。</h1><p>不用写得完美。从你真实做过的一件事开始。</p></div>
       <div class="preview-layout"><form id="experience-form" class="action-form">
-      <div class="form-section-title"><span>01</span><div><h2>留下一段真实经历</h2><p>前三项必填，其余可以稍后补充。</p></div></div>
+      <div class="form-section-title"><span>01</span><div><h2>留下一段真实经历</h2><p>前三项必填。自动保存在本机，不上传。</p></div></div>
+      <p class="form-direction">目标方向 · ${esc(job.name)}<span>请勿填写姓名、电话及公司机密。</span></p>
       ${[['role','过去的岗位或经历','例如：三年售后客服',120,true],['task','你实际承担的一件事','例如：接收投诉并整理常见问题',800,true],['method','你具体怎么做的','例如：按问题分类建表，每周整理 FAQ',800,true],['outcome','真实结果或产出','例如：留下 FAQ 文档；没有数字不必编造',500,false],['target','目标岗位的一条职责','可以摘录真实招聘信息中的一条职责',500,false]].map(([key,label,placeholder,max,required]) => `<label><span>${label}${required ? '<i aria-hidden="true"> *</i>' : '<em>选填</em>'}</span><textarea name="${key}" rows="${key === 'role' ? 2 : 3}" maxlength="${max}" ${required ? 'required' : ''} placeholder="${placeholder}">${esc(input[key])}</textarea></label>`).join('')}
       <div class="form-submit"><button class="btn btn-primary" type="submit">生成我的免费预览 <span>↗</span></button><span>先看内容，再决定是否购买</span></div>
       </form><aside class="preview-aside"><div class="selected-direction"><span class="section-eyebrow">你选定的方向</span><span class="selected-symbol">↗</span><h2>${esc(job.name)}</h2><p>${esc(job.cityLabel)} · ${esc(job.req.pat)}</p><div class="selected-divider"></div><h3>把“想一想”变成“试一试”</h3><ol><li>梳理可迁移的经历</li><li>准备三个面试回答</li><li>完成一周方向验证</li></ol><p class="preview-price">完整行动包 <b data-price>${priceLabel(payPrice)}</b></p></div><div class="privacy-note"><span>◎</span><div><strong>这段经历，只留在本机</strong><p>本机整理，不上传经历或调用 AI 改写。请勿填写姓名、电话及公司机密。</p></div></div><details class="backup-help"><summary>换浏览器如何继续？ <span>＋</span></summary><p>先导出私人诊断备份，再在另一浏览器首页导入。文件包含经历，请私下保存；购买权益另凭订单号恢复。</p><button class="text-button" id="preview-backup" type="button">导出诊断备份 ↓</button></details></aside></div>

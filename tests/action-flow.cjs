@@ -28,14 +28,39 @@ const server = http.createServer((req, res) => {
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: true });
   try {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, acceptDownloads: true, reducedMotion: 'reduce' });
     await context.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    // Check real mobile layout metrics, including controls that overflow even when body clips them.
+    async function mobileLayouts(screen) {
+      for (const [width, height] of [[320,568], [360,640], [390,844], [430,932], [844,390]]) {
+        await page.setViewportSize({ width, height });
+        const problems = await page.evaluate(() => {
+          const controls = [...document.querySelectorAll('.screen.active button, .screen.active input, .screen.active textarea, .unlock-card button, .modal:not(.hidden) button')];
+          return controls.filter(el => el.getClientRects().length).flatMap(el => {
+            const r = el.getBoundingClientRect();
+            const errors = [];
+            if (r.left < -1 || r.right > innerWidth + 1) errors.push(`${el.id || el.className}: horizontal overflow`);
+            if (el.matches('button') && r.height < 44) errors.push(`${el.id || el.className}: small touch target`);
+            if (el.matches('textarea, input:not([type=checkbox]):not([type=file])') && parseFloat(getComputedStyle(el).fontSize) < 16) errors.push(`${el.id || el.name}: small input text`);
+            return errors;
+          });
+        });
+        assert.deepEqual(problems, [], `${screen} ${width}x${height}`);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${screen}: document overflow`);
+      }
+      await page.setViewportSize({ width:390, height:844 });
+    }
     await page.goto(base + '/?utm_source=xiaohongshu');
     assert((await page.title()).includes('职业重启'));
     assert((await page.locator('#sc-cover').innerText()).includes('开始梳理'));
+    await page.locator('#loader').waitFor({ state: 'detached' });
+    await mobileLayouts('cover');
+    await page.setViewportSize({width:320,height:568});
+    assert(await page.locator('#btn-start').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight), 'start fits the small phone first screen');
+    await page.setViewportSize({width:390,height:844});
     if (process.env.QA_SCREENSHOT_DIR) {
       fs.mkdirSync(process.env.QA_SCREENSHOT_DIR, { recursive: true });
       await page.locator('#loader').waitFor({ state: 'detached' });
@@ -48,7 +73,7 @@ const server = http.createServer((req, res) => {
       await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-home-desktop.png')});
       await page.setViewportSize({width:390,height:844});
     }
-    await page.locator('#btn-start').click();
+    await page.locator('#btn-start').tap();
     if (process.env.QA_SCREENSHOT_DIR) {
       await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-quiz-mobile.png')});
     }
@@ -56,19 +81,39 @@ const server = http.createServer((req, res) => {
     const answers = {};
     for (const q of questions) {
       await page.waitForFunction(id => document.querySelector('.q-tag')?.textContent.includes('第 ' + (window.RB_DATA.DIAGNOSTIC_QUESTIONS.findIndex(q => q.id === id) + 1) + ' 问'), q.id);
+      assert.equal(await page.evaluate(() => scrollY), 0, `${q.id}: new question starts at top`);
+      await mobileLayouts(q.id);
       if (q.city) {
-        await page.locator('[data-city="杭州"]').click();
-        await page.locator('#btn-city').click(); answers[q.id] = ['杭州'];
+        await page.locator('#city-search').tap();
+        await page.locator('#city-search').fill('杭州');
+        await page.locator('[data-city="杭州"]').tap();
+        if (process.env.QA_SCREENSHOT_DIR) await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'h5-city.png')});
+        await page.locator('#btn-city').tap(); answers[q.id] = ['杭州'];
       } else if (q.multi) {
         const indexes = q.id === 'q13' ? [0, 8, 11] : q.id === 'q17' ? [0, 1, 2] : [q.opts.length - 1];
-        for (const i of indexes) await page.locator('.opt-chip').nth(i).click();
-        await page.locator('#btn-multi').click(); answers[q.id] = indexes;
+        for (const i of indexes) await page.locator('.opt-chip').nth(i).tap();
+        if (q.id === 'q13') {
+          await page.locator('#btn-prev-q').tap();
+          await page.waitForFunction(() => document.querySelector('.q-opts .opt.sel'));
+          assert.equal(await page.evaluate(() => scrollY), 0, 'back returns to the question heading');
+          await page.locator('.q-opts .opt.sel').tap();
+          await page.waitForFunction(() => document.querySelectorAll('.opt-chip[aria-pressed=true]').length === 3);
+          assert.equal(await page.evaluate(() => scrollY), 0, 'multi-select draft survives back navigation');
+        }
+        await page.locator('.opt-chip').last().scrollIntoViewIfNeeded();
+        assert(await page.locator('#btn-multi').evaluate(el => {
+          const r = el.getBoundingClientRect();
+          return r.top >= 0 && r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.x + r.width/2, r.y + r.height/2));
+        }), 'multi confirmation remains reachable after scrolling');
+        if (q.id === 'q13' && process.env.QA_SCREENSHOT_DIR) await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'h5-multi.png')});
+        await page.locator('#btn-multi').tap(); answers[q.id] = indexes;
       } else {
         const i = ({ q1: 1, q7: 0, q10: 2, q11: 4, q12: 2, q14: 0, q16: 4 })[q.id] ?? 1;
         await page.locator('.q-opts .opt').nth(i).click(); answers[q.id] = i;
       }
     }
     await page.locator('#sc-result.active').waitFor();
+    await mobileLayouts('results');
     if (process.env.QA_SCREENSHOT_DIR) {
       await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-results-mobile.png'),fullPage:true});
       await page.setViewportSize({width:1365,height:1000});
@@ -80,6 +125,17 @@ const server = http.createServer((req, res) => {
     assert(result.routes.every(r => !r.job.req.phys && !['倒班','外勤'].includes(r.job.req.pat) && !r.job.req.cert.length));
     assert(new Set(result.routes.map(r => r.job.id)).size === result.routes.length);
     await page.locator('[data-select-job]').first().click();
+    await mobileLayouts('experience');
+    assert(await page.locator('[name=role]').evaluate(el => el.getBoundingClientRect().top < innerHeight), 'first experience field appears without passing sales cards');
+    if (process.env.QA_SCREENSHOT_DIR) await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'h5-experience.png')});
+    // A short viewport approximates the available space with a keyboard; OS keyboard behavior still needs a real device.
+    await page.setViewportSize({width:390,height:420});
+    await page.locator('[name=method]').tap();
+    assert(await page.locator('[name=method]').evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return document.activeElement === el && r.top >= 0 && r.bottom <= innerHeight;
+    }), 'focused field is reachable in a short viewport');
+    await page.setViewportSize({width:390,height:844});
     await page.locator('[name=role]').fill('三年售后客服');
     await page.locator('[name=task]').fill('处理投诉并整理常见问题 <img src=x onerror=alert(1)>');
     await page.locator('[name=method]').fill('按问题分类建表，每周整理 FAQ');
@@ -97,6 +153,17 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('[name=method]').inputValue(), '按问题分类建表，每周整理 FAQ');
     await page.locator('#experience-form button[type=submit]').click();
     await page.locator('#btn-unlock').click();
+    await mobileLayouts('checkout');
+    await page.setViewportSize({width:320,height:480});
+    await page.locator('#unlock-cancel').scrollIntoViewIfNeeded();
+    assert(await page.locator('#unlock-cancel').evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight;
+    }), 'checkout cancel is reachable on a short screen');
+    await page.locator('#unlock-cancel').tap();
+    assert.equal(await page.evaluate(() => getComputedStyle(document.body).overflowY), 'auto');
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('#btn-unlock').tap();
     if (process.env.QA_SCREENSHOT_DIR) await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-payment-mobile.png')});
     await page.route('**/api/alipay/create-order', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"TEST_UNAVAILABLE"}' }));
     await page.locator('#unlock-pay').click();
@@ -105,6 +172,15 @@ const server = http.createServer((req, res) => {
     await page.unroute('**/api/alipay/create-order');
     await page.locator('#unlock-pay').click();
     await page.locator('#kit-resume').waitFor();
+    await mobileLayouts('delivery');
+    await page.locator('#kit-share').tap();
+    await page.locator('#poster-close').waitFor();
+    await mobileLayouts('share image');
+    await page.setViewportSize({width:320,height:480});
+    await page.locator('#poster-share').scrollIntoViewIfNeeded();
+    await page.locator('#poster-close').tap();
+    assert(await page.locator('#poster-modal').evaluate(el => el.classList.contains('hidden')), 'share can close after scrolling on a short phone');
+    await page.setViewportSize({width:390,height:844});
     assert((await page.locator('#kit-resume').inputValue()).includes('每周整理 FAQ'));
     assert.equal(await page.locator('[data-task]').count(), 7);
     await page.locator('#kit-resume').fill('我核实过的经历草稿');
@@ -194,6 +270,12 @@ const server = http.createServer((req, res) => {
     await page.locator('#kit-resume').waitFor();
     await page.locator('.legacy-report > summary').click();
     assert((await page.locator('.legacy-report').innerText()).includes(legacy.arc.cn));
+    await mobileLayouts('legacy appendix');
+    for (const url of ['/restore.html', '/legal.html', '/guide/index.html']) {
+      await page.goto(base + url);
+      await page.setViewportSize({width:320,height:568});
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${url}: mobile overflow`);
+    }
     assert.deepEqual(errors, []);
     console.log('PASS: real quiz, strict constraints, preview, injection escaping, mocked checkout/return, editable delivery, checklist, feedback, export, reload, deduplicated purchase, cross-browser import, malformed backup, legacy entitlement, responsive rendering; no page errors.');
   } finally { await browser.close(); }
