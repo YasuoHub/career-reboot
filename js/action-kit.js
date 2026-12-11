@@ -31,27 +31,27 @@
     const kit = build(result);
     const input = result.action;
     return `<section class="rep-sec action-delivery">
-      <p class="rep-kicker">职业重启行动包 · 先完成一件事</p>
+      <div class="delivery-hero"><p class="rep-kicker">YOUR NEXT CHAPTER · 职业重启行动包</p>
       <h1>${esc(kit.job.name)}</h1>
       <p>今天先核对 3 条真实招聘信息。以下内容根据你的自述在本机整理，使用前请核实。</p>
       <div class="kit-toolbar"><button id="kit-export" class="btn btn-primary">下载行动包文本</button><button id="kit-edit" class="btn btn-ghost">修改经历与方向</button><button id="kit-backup" class="btn btn-ghost">导出诊断备份</button><button id="kit-share" class="btn btn-ghost">分享方向卡</button></div>
-      <h2>方向判断与待核实项</h2>
+      </div><details class="delivery-evidence"><summary>方向依据与现实条件 <span>＋</span></summary>
       <ul>${kit.route.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <p class="action-warning">${esc(kit.route.caveat || '推荐仅供探索，请先核实实际招聘要求。')} ${kit.gaps.length ? `自评中尚未确认：${esc(kit.gaps.join('、'))}。` : '自评技能匹配不代表具备岗位所需熟练度。'}</p>
       <p>学历参考：${esc(window.RB_DATA.EDU_RANK_LABEL[kit.job.req.edu])}；证书参考：${esc(kit.job.req.cert.join('、') || '岗位库未列出，需核实招聘要求')}；工作形态：${esc(kit.job.req.pat)}。</p>
       <p class="action-note">来源：本机岗位库与城市系数估算，未逐项核验，非实时招聘。${esc(kit.job.sal)} / 月不是已确认的入职薪资。你的经历与技能来自自述，未经过能力评估。</p>
-      <h2>可编辑的经历草稿</h2>
+      </details><section class="delivery-section"><h2><span>01</span>把经历写清楚</h2>
       <p>草稿只整理你提供的事实。请对照目标职责「${esc(input.target || kit.job.tasks[0])}」核对关联，不能直接认定已经具备目标岗位能力。</p>
       <textarea id="kit-resume" rows="7" maxlength="4000" aria-label="编辑经历草稿">${esc(input.resumeEdit ?? kit.resume)}</textarea>
       <button id="kit-copy" class="btn btn-primary">复制当前草稿</button><span id="kit-save-state" role="status"></span>
-      <h2>三个面试回答提纲</h2>
+      </section><section class="delivery-section"><h2><span>02</span>让面试表达更从容</h2>
       ${kit.questions.map(q => `<article class="action-question"><h3>${esc(q.question)}</h3><p>${esc(q.answer)}</p></article>`).join('')}
-      <h2>7 天验证计划</h2><p>可按你每周能投入的时间分拆安排，外部访谈和反馈允许延后。完成指的是验证动作，不保证获得面试或工作。</p>
+      </section><section class="delivery-section"><h2><span>03</span>用一周，验证这个方向</h2><p>可按你每周能投入的时间分拆安排，外部访谈和反馈允许延后。完成指的是验证动作，不保证获得面试或工作。</p>
       <div class="action-checklist">${kit.tasks.map((t, i) => `<label class="action-task"><input type="checkbox" data-task="${i}" ${input.completed?.includes(i) ? 'checked' : ''}><span><strong>${t[0]} · ${t[1]}</strong><span>${esc(t[2])}</span><small>完成标准：${esc(t[3])}</small></span></label>`).join('')}</div>
-      <h2>这份材料帮上忙了吗？</h2><p>选择用于本机记录和匿名产品统计，不代表就业结果。</p>
+      </section><section class="delivery-section"><h2>这份材料帮上忙了吗？</h2><p>选择用于本机记录和匿名产品统计，不代表就业结果。</p>
       <div class="kit-toolbar">${[['used','已经实际使用'],['revise','还需要很多修改'],['unhelpful','没有帮上忙']].map(([v,t]) => `<button class="btn btn-ghost" data-feedback="${v}" aria-pressed="${input.feedback === v}">${t}</button>`).join('')}</div>
       <p id="kit-feedback-state" role="status">${input.feedback ? '已记录你的反馈。' : ''}</p>
-      <p class="action-note">清理浏览器会删除本机经历和任务记录。请私下保存诊断备份；换设备可导入备份，再凭订单号恢复购买权益。<a href="/restore.html">恢复权益</a> · <a href="/legal.html#terms">售后与服务说明</a></p>
+      </section><p class="action-note">清理浏览器会删除本机经历和任务记录。请私下保存诊断备份；换设备可导入备份，再凭订单号恢复购买权益。<a href="/restore.html">恢复权益</a> · <a href="/legal.html#terms">售后与服务说明</a></p>
     </section>`;
   }
   window.RB_ActionKit = { build, render, esc };

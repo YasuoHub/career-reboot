@@ -28,7 +28,7 @@ const server = http.createServer((req, res) => {
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: true });
   try {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, reducedMotion: 'reduce' });
     await context.route('**/*', route => route.request().url().startsWith(base) ? route.continue() : route.abort());
     const page = await context.newPage();
     const errors = [];
@@ -41,7 +41,17 @@ const server = http.createServer((req, res) => {
       await page.locator('#loader').waitFor({ state: 'detached' });
       await page.screenshot({ path: path.join(process.env.QA_SCREENSHOT_DIR, 'career-home-mobile.png') });
     }
+    if (process.env.QA_SCREENSHOT_DIR) {
+      await page.setViewportSize({width:320,height:740});
+      await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-home-small.png')});
+      await page.setViewportSize({width:1365,height:1000});
+      await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-home-desktop.png')});
+      await page.setViewportSize({width:390,height:844});
+    }
     await page.locator('#btn-start').click();
+    if (process.env.QA_SCREENSHOT_DIR) {
+      await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-quiz-mobile.png')});
+    }
     const questions = await page.evaluate(() => window.RB_DATA.DIAGNOSTIC_QUESTIONS);
     const answers = {};
     for (const q of questions) {
@@ -59,6 +69,12 @@ const server = http.createServer((req, res) => {
       }
     }
     await page.locator('#sc-result.active').waitFor();
+    if (process.env.QA_SCREENSHOT_DIR) {
+      await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-results-mobile.png'),fullPage:true});
+      await page.setViewportSize({width:1365,height:1000});
+      await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-results-desktop.png'),fullPage:true});
+      await page.setViewportSize({width:390,height:844});
+    }
     let result = await page.evaluate(() => JSON.parse(localStorage.rb_last));
     assert(result.routes.length > 0);
     assert(result.routes.every(r => !r.job.req.phys && !['倒班','外勤'].includes(r.job.req.pat) && !r.job.req.cert.length));
@@ -72,6 +88,7 @@ const server = http.createServer((req, res) => {
     await page.locator('#experience-form button[type=submit]').click();
     await page.locator('#btn-unlock').waitFor();
     assert.equal(await page.locator('#action-preview img').count(), 0);
+    if (process.env.QA_SCREENSHOT_DIR) await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-preview-mobile.png')});
     const previewText = await page.locator('.action-excerpt').innerText();
     assert(previewText.includes('每周整理 FAQ'));
     await page.reload();
@@ -80,6 +97,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('[name=method]').inputValue(), '按问题分类建表，每周整理 FAQ');
     await page.locator('#experience-form button[type=submit]').click();
     await page.locator('#btn-unlock').click();
+    if (process.env.QA_SCREENSHOT_DIR) await page.screenshot({path:path.join(process.env.QA_SCREENSHOT_DIR,'career-payment-mobile.png')});
     await page.route('**/api/alipay/create-order', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{"error":"TEST_UNAVAILABLE"}' }));
     await page.locator('#unlock-pay').click();
     await page.waitForFunction(() => document.querySelector('#unlock-pay').textContent === '重试');

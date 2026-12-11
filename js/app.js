@@ -17,8 +17,8 @@
   const LAZY_SCRIPTS = {
     cities: './js/cities.js?v=1',
     jobs: './js/jobs.js?v=1',
-    report: './js/report.js?v=9',
-    action: './js/action-kit.js?v=1',
+    report: './js/report.js?v=10',
+    action: './js/action-kit.js?v=2',
     poster: './js/poster.js?v=40',
     htmlToImage: './js/vendor/html-to-image.min.js?v=1',
   };
@@ -632,32 +632,27 @@
     store.saveLast(r);
     track('result_view', { candidate_count: r.routes.length });
     $('#res-body').innerHTML = `
-      <p class="res-context">职业重启 · 免费方向比较</p>
-      <h1 class="action-heading">先选一个方向，<br>用一周验证它。</h1>
-      <p>首批聚焦行政、人事、客服、售后与新媒体的职场返场需求。按自述经历、技能与限制比较，不代表招聘方正在招人。</p>
-      ${r.answers ? `<p>当前范围：${r.scope === 'all' ? '全部岗位参考' : '六类职场返场岗位'} <button id="scope-toggle" class="btn btn-ghost">${r.scope === 'all' ? '回到职场返场岗位' : '也看看其他岗位'}</button></p>` : ''}
-      ${r.action ? '<button id="continue-action" class="btn btn-primary">继续我的经历与行动包 →</button>' : ''}
-      <div class="panel"><h2>你的现实条件</h2><p>${esc(r.profile.industry)} · ${esc((r.profile.cityNames || []).join(' / ') || '城市不限')} · ${esc(r.profile.pref)}</p>
-      <p>薪资是岗位库与城市系数估算，未逐项核验；先看真实招聘信息，再决定投入。</p>
-      <button id="btn-redo" class="btn btn-ghost">修改条件 / 重新梳理</button></div>
-      ${r.routes.length ? r.routes.map(route => {
+      <header class="results-header"><a class="wordmark" href="/"><span class="brand-symbol" aria-hidden="true">↗</span>职业重启</a><span class="section-eyebrow">YOUR POSSIBILITIES</span></header>
+      <div class="result-intro"><div><p class="section-eyebrow">你的职业方向探索</p><h1 class="action-heading">把可能性，<br>变成下一步。</h1><p class="result-lead">${r.routes.length ? `为你整理了 ${r.routes.length} 个值得验证的方向。<br>不用一次选对人生，先选一个小步尝试。` : '暂时没有符合全部条件的方向。<br>先核实条件，再看看新的可能性。'}</p></div><div class="result-seal"><span>RE:START</span><strong>${String(r.routes.length).padStart(2,'0')}</strong><span>候选方向</span></div></div>
+      <div class="result-context"><div><span class="context-label">基于你的当下</span><span>${esc(r.profile.industry)}</span><span>${esc((r.profile.cityNames || []).join(' / ') || '城市不限')}</span><span>${esc(r.profile.pref)}</span></div><button id="btn-redo" class="text-button">修改条件 ↗</button></div>
+      ${r.action ? '<button id="continue-action" class="btn btn-primary continue-action">继续我的经历与行动包 →</button>' : ''}
+      <div class="directions-heading"><h2>不同方向，不同取舍</h2>${r.answers ? `<button id="scope-toggle" class="text-button">${r.scope === 'all' ? '回到职场返场岗位' : '也看看其他岗位'} ↗</button>` : ''}</div>
+      <p class="directions-note">${r.scope === 'all' ? '当前比较全部岗位参考。' : '当前聚焦行政、人事、客服、售后和新媒体等职场返场方向。'}薪资为估算，实际门槛与收入请以招聘信息为准。</p>
+      <div class="direction-grid">${r.routes.length ? r.routes.map((route, i) => {
         const c = route.job;
-        return `<article class="panel route-card"><span class="route-badge">${esc(route.label)}</span>
-          <h2>${esc(c.name)}</h2><p>${esc(c.cityLabel)} · ${esc(c.req.pat)} · 估算 ${esc(c.sal)} / 月</p>
-          <h3>为什么值得验证</h3><ul>${route.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-          <p class="action-warning">${esc(route.caveat || '请先核实招聘要求。')}</p>
-          <p>常见任务：${esc(c.tasks.slice(0, 3).join('、'))}</p>
-          <p>自评尚未确认：${esc(c.gapSkills.map(skillLabel).join('、') || '仍需确认实际熟练度')}</p>
-          <p>先做一件事：${esc(c.week1)}</p>
-          <button type="button" class="btn btn-primary" data-select-job="${c.id}">选这个方向，免费预览行动包 →</button>
+        return `<article class="direction-card route-${route.key}"><div class="direction-card-top"><span class="route-badge">${esc(route.label)}</span><span class="direction-number">0${i+1}</span></div>
+          <h2>${esc(c.name)}</h2><p class="direction-location">${esc(c.cityLabel)} · ${esc(c.req.pat)}</p>
+          <div class="direction-salary"><strong>${esc(c.sal)}</strong><span> / 月 · 估算参考</span></div>
+          <p class="direction-purpose">${esc(route.sub)}</p>
+          <div class="direction-task"><small>日常会做什么</small><p>${esc(c.tasks.slice(0, 3).join(' · '))}</p></div>
+          <details class="direction-details"><summary>为什么推荐给你 <span>＋</span></summary><ul>${route.reasons.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="action-warning">${esc(route.caveat || '请先核实招聘要求。')}</p><p>自评尚未确认：${esc(c.gapSkills.map(skillLabel).join('、') || '实际熟练度仍需验证')}</p></details>
+          <div class="direction-first"><span>先试一小步</span><p>${esc(c.week1)}</p></div>
+          <button type="button" class="btn btn-primary" data-select-job="${c.id}">选这个方向 <span>↗</span></button><small class="direction-free">补充经历，免费预览行动包</small>
         </article>`;
-      }).join('') : `<div class="panel"><h2>暂时没有满足当前条件的方向</h2><p>我们没有放宽你的限制来凑推荐。请核实条件是否填写准确，或先查招聘要求、补齐必要资格再尝试。</p><a class="btn btn-ghost" href="/guide/">查看免费岗位资料</a></div>`}
-      <div class="panel"><h2>职业重启行动包</h2><p>选定方向分析、真实经历草稿、3 个面试提纲、7 天验证任务。补充经历后先看一段预览，再决定购买。</p>
-      <p>一次购买 <b data-price>${priceLabel(payPrice)}</b> · 原有购买权益仍有效 · 旧报告保留在附录</p>
-      ${store.isUnlocked() ? '<button id="btn-legacy-report" class="btn btn-ghost">查看已购内容</button>' : ''}
-      <p><a href="/restore.html">已购买？凭订单号恢复 →</a></p></div>
-      ${r.version === 2 ? '' : `<details class="panel"><summary>辅助自我探索：${esc(r.arc.cn)}</summary><p>趣味人格仅供自我探索，不用于限制岗位选择。</p><p>${esc(r.arc.slogan)}</p><button id="btn-poster" class="btn btn-ghost">自愿生成趣味人格海报</button></details>`}
-      <p class="res-legal"><a href="/legal.html#terms">服务与售后</a> · <a href="/legal.html#privacy">隐私说明</a> · <a href="/guide/">岗位图鉴</a></p>`;
+      }).join('') : `<div class="empty-directions"><span>↗</span><h2>给自己一点调整空间</h2><p>我们保留了你填写的限制，没有为了凑推荐而放宽条件。可核实填写内容，或先了解实际招聘要求。</p><a class="btn btn-ghost" href="/guide/">看看免费岗位资料 →</a></div>`}</div>
+      <section class="plan-offer"><div><p class="section-eyebrow">FROM KNOWING TO DOING</p><h2>方向之后，还有行动。</h2><p>把真实经历整理成草稿，用一周验证所选方向。</p><div class="offer-tags"><span>经历草稿</span><span>面试提纲</span><span>7 天任务</span></div></div><div class="offer-price"><span>职业重启行动包</span><strong data-price>${priceLabel(payPrice)}</strong><small>先预览，再决定 · 一次购买</small>${store.isUnlocked() ? '<button id="btn-legacy-report" class="btn btn-primary">查看已购内容 ↗</button>' : ''}<a href="/restore.html">恢复已购权益 →</a></div></section>
+      ${r.version === 2 ? '' : `<details class="panel"><summary>保留的趣味人格探索：${esc(r.arc.cn)}</summary><p>${esc(r.arc.slogan)}</p><button id="btn-poster" class="btn btn-ghost">生成趣味人格海报</button></details>`}
+      <footer class="results-footer"><span>每一小步，都算数。</span><div><a href="/legal.html#terms">服务与售后</a><a href="/legal.html#privacy">隐私说明</a><a href="/guide/">岗位图鉴</a></div></footer>`;
     $('#btn-redo').addEventListener('click', restart);
     $('#btn-poster')?.addEventListener('click', openPoster);
     $('#continue-action')?.addEventListener('click', openPreview);
@@ -686,14 +681,13 @@
     try { await ensureReport(); } catch (_) { toast('预览模块未加载，请重试'); return; }
     const input = result.action;
     const job = result.routes.find(r => r.job.id === input.jobId).job;
-    previewScreen.innerHTML = `<button id="preview-back" class="btn btn-ghost">← 返回方向比较</button>
-      <h1 class="action-heading">把真实经历，<br>整理成下一步。</h1><p>已选：${esc(job.name)}</p>
-      <p>免费预览；完整行动包 <b data-price>${priceLabel(payPrice)}</b>。内容在本机整理，不上传经历，不调用 AI 改写。请勿填写姓名、电话、公司机密或客户信息。</p>
-      <form id="experience-form" class="action-form">
-      ${[['role','过去的岗位或经历','例如：三年售后客服',120,true],['task','你实际承担的一件事','例如：接收投诉并整理常见问题',800,true],['method','你具体怎么做的','例如：按问题分类建表，每周整理 FAQ',800,true],['outcome','真实结果或可展示产出（选填）','例如：留下 FAQ 文档；没有数字不必编造',500,false],['target','目标岗位的一条职责（选填）','从真实招聘信息摘录一条，不填则使用岗位库参考',500,false]].map(([key,label,placeholder,max,required]) => `<label>${label}<textarea name="${key}" rows="${key === 'role' ? 2 : 3}" maxlength="${max}" ${required ? 'required' : ''} placeholder="${placeholder}">${esc(input[key])}</textarea></label>`).join('')}
-      <button class="btn btn-primary" type="submit">生成我的免费预览</button>
-      <button class="btn btn-ghost" id="preview-backup" type="button">导出诊断备份</button>
-      <p class="action-note">刷新后可继续。换浏览器前请导出备份，再在首页导入；备份包含你输入的经历，请私下保存。购买权益另凭订单号恢复。</p></form>
+    previewScreen.innerHTML = `<header class="preview-header"><button id="preview-back" class="text-button">← 返回方向比较</button><span class="section-eyebrow">YOUR ACTION KIT</span></header>
+      <div class="preview-heading"><p class="section-eyebrow">02 / 准备你的行动包</p><h1 class="action-heading">你的经历，<br>值得被好好表达。</h1><p>不用写得完美。从你真实做过的一件事开始。</p></div>
+      <div class="preview-layout"><form id="experience-form" class="action-form">
+      <div class="form-section-title"><span>01</span><div><h2>留下一段真实经历</h2><p>前三项必填，其余可以稍后补充。</p></div></div>
+      ${[['role','过去的岗位或经历','例如：三年售后客服',120,true],['task','你实际承担的一件事','例如：接收投诉并整理常见问题',800,true],['method','你具体怎么做的','例如：按问题分类建表，每周整理 FAQ',800,true],['outcome','真实结果或产出','例如：留下 FAQ 文档；没有数字不必编造',500,false],['target','目标岗位的一条职责','可以摘录真实招聘信息中的一条职责',500,false]].map(([key,label,placeholder,max,required]) => `<label><span>${label}${required ? '<i aria-hidden="true"> *</i>' : '<em>选填</em>'}</span><textarea name="${key}" rows="${key === 'role' ? 2 : 3}" maxlength="${max}" ${required ? 'required' : ''} placeholder="${placeholder}">${esc(input[key])}</textarea></label>`).join('')}
+      <div class="form-submit"><button class="btn btn-primary" type="submit">生成我的免费预览 <span>↗</span></button><span>先看内容，再决定是否购买</span></div>
+      </form><aside class="preview-aside"><div class="selected-direction"><span class="section-eyebrow">你选定的方向</span><span class="selected-symbol">↗</span><h2>${esc(job.name)}</h2><p>${esc(job.cityLabel)} · ${esc(job.req.pat)}</p><div class="selected-divider"></div><h3>把“想一想”变成“试一试”</h3><ol><li>梳理可迁移的经历</li><li>准备三个面试回答</li><li>完成一周方向验证</li></ol><p class="preview-price">完整行动包 <b data-price>${priceLabel(payPrice)}</b></p></div><div class="privacy-note"><span>◎</span><div><strong>这段经历，只留在本机</strong><p>本机整理，不上传经历或调用 AI 改写。请勿填写姓名、电话及公司机密。</p></div></div><details class="backup-help"><summary>换浏览器如何继续？ <span>＋</span></summary><p>先导出私人诊断备份，再在另一浏览器首页导入。文件包含经历，请私下保存；购买权益另凭订单号恢复。</p><button class="text-button" id="preview-backup" type="button">导出诊断备份 ↓</button></details></aside></div>
       <div id="action-preview" aria-live="polite"></div>`;
     $('#preview-back').addEventListener('click', renderResult);
     $('#preview-backup').addEventListener('click', exportBackup);
@@ -709,7 +703,7 @@
       if (!input.role || !input.task || !input.method) { toast('请补充岗位、做过的事和具体做法'); return; }
       store.saveLast(result);
       const kit = RB_ActionKit.build(result);
-      $('#action-preview').innerHTML = `<div class="panel"><h2>这段预览来自你的经历</h2><blockquote class="action-excerpt">${esc(kit.resume)}</blockquote>
+      $('#action-preview').innerHTML = `<div class="preview-generated"><p class="section-eyebrow">A FIRST LOOK</p><h2>你的经历，已经有了轮廓。</h2><p>以下预览来自你刚刚填写的真实内容。</p><blockquote class="action-excerpt">${esc(kit.resume)}</blockquote>
         <p>目标职责：${esc(input.target || job.tasks[0])}。请核对上述经历能证明哪一部分，未做过的部分仍需验证。</p>
         <h3>完整交付还包括</h3><ul><li>方向依据、限制和待确认项</li><li>可编辑草稿与 3 个面试提纲</li><li>7 天验证任务、完成标准与本机记录</li></ul>
         <p>不是人工咨询，不代投简历，不保证就业；支付确认后即时在本机生成，可导出文本。</p>
@@ -966,11 +960,11 @@
     $('#kit-share').addEventListener('click', () => {
       const canvas = document.createElement('canvas'); canvas.width = 750; canvas.height = 900;
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#0b0b14'; ctx.fillRect(0, 0, 750, 900);
-      ctx.fillStyle = '#a9a6c2'; ctx.font = '26px sans-serif'; ctx.fillText('我的一周职业探索', 60, 100);
-      ctx.fillStyle = '#f4f2ff'; ctx.font = 'bold 42px sans-serif'; ctx.fillText(kit.job.name, 60, 235, 630);
+      ctx.fillStyle = '#f7f8f2'; ctx.fillRect(0, 0, 750, 900);
+      ctx.fillStyle = '#65746b'; ctx.font = '26px sans-serif'; ctx.fillText('我的一周职业探索', 60, 100);
+      ctx.fillStyle = '#263c34'; ctx.font = 'bold 42px sans-serif'; ctx.fillText(kit.job.name, 60, 235, 630);
       ctx.font = '28px sans-serif'; ctx.fillText('先核实 3 条招聘信息', 60, 355); ctx.fillText('做一次小练习，再决定是否继续', 60, 410);
-      ctx.fillStyle = '#a9a6c2'; ctx.font = '23px sans-serif'; ctx.fillText('职业重启 · career-turn.icu', 60, 745); ctx.fillText('仅分享所选方向，不含个人经历与经济状况', 60, 800, 630);
+      ctx.fillStyle = '#65746b'; ctx.font = '23px sans-serif'; ctx.fillText('职业重启 · career-turn.icu', 60, 745); ctx.fillText('仅分享所选方向，不含个人经历与经济状况', 60, 800, 630);
       imageKind = 'direction'; $('#poster-img').src = canvas.toDataURL('image/png');
       $('#link-copy').textContent = location.origin + '/?source=wechat';
       document.querySelector('#poster-modal .modal-hint').textContent = '仅包含所选方向；确认愿意公开后再保存或分享。';
@@ -1105,7 +1099,7 @@
     const cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#0b0b14'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#f7f8f2'; ctx.fillRect(0, 0, W, H);
     ctx.drawImage(base, 0, 0, cropW, base.naturalHeight, pad, pad, cropW, base.naturalHeight);
 
     if (avatar && avatar.src && avatar.box) {

@@ -12,11 +12,8 @@
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0B0B14" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" /></noscript>
   <link rel="stylesheet" href="./css/style.css?v=40" />
+  <link rel="stylesheet" href="./css/experience.css?v=1" />
 </head>
 <body>
   <!-- Google Tag Manager：先建 dataLayer，等首屏空闲后再加载容器，避免抢首屏带宽 -->
@@ -39,13 +36,13 @@
   <!-- 首屏加载层（关键样式内联，主样式未就绪也安全；JS 侧有移除兜底） -->
   <div id="loader">
     <style>
-      #loader{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#0b0b14;transition:opacity .45s}
+      #loader{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:#f7f8f2;transition:opacity .45s}
       #loader.done{opacity:0;pointer-events:none}
       #loader .l-box{display:flex;flex-direction:column;align-items:center;gap:26px}
-      #loader .l-title{font-family:'ZCOOL KuaiLe','PingFang SC','Microsoft YaHei',sans-serif;font-size:34px;color:#f4f2ff;letter-spacing:.08em}
-      #loader .l-sub{font-size:11px;color:#a9a6c2;letter-spacing:.3em}
+      #loader .l-title{font-family:'ZCOOL KuaiLe','PingFang SC','Microsoft YaHei',sans-serif;font-size:34px;color:#263c34;letter-spacing:.08em}
+      #loader .l-sub{font-size:11px;color:#6d7c73;letter-spacing:.3em}
       #loader .l-bar{width:150px;height:3px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
-      #loader .l-bar i{display:block;height:100%;width:38%;border-radius:99px;background:linear-gradient(90deg,#8b7bff,#5ad2e6);animation:lrun 1.05s ease-in-out infinite}
+      #loader .l-bar i{display:block;height:100%;width:38%;border-radius:99px;background:linear-gradient(90deg,#397864,#b6c9a9);animation:lrun 1.05s ease-in-out infinite}
       @keyframes lrun{0%{transform:translateX(-115%)}100%{transform:translateX(290%)}}
     </style>
     <div class="l-box">
@@ -67,26 +64,36 @@
 
     <!-- ============ 封面 ============ -->
     <section id="sc-cover" class="screen active" aria-label="封面">
-      <p class="cover-kicker">职业重启 · 行动指南 №01</p>
-      <h1 class="cover-title">把做过的事，<br /><span class="grad">变成下一步机会</span></h1>
-      <p class="cover-sub">
-        有行政、客服或运营经历，正在离职、空窗或转行？<br />
-        <b>14 项梳理，约 3 分钟</b>：先梳理现实条件，再选方向、补充真实经历，免费看预览；<br />
-        需要时再购买「职业重启行动包」。
-      </p>
-      <button id="btn-start" class="btn btn-primary btn-lg">开始梳理 <span class="arr">→</span></button>
-      <button id="btn-import-draft" type="button" class="btn btn-ghost">导入我的诊断备份</button>
-      <input id="import-draft-input" type="file" accept="application/json" hidden />
-      <p class="cover-guide"><a href="/guide/">先看岗位与城市图鉴 →</a></p>
-      <p class="cover-stat">内测版 · 免费结果无需登录即可查看 · 行动包 <b data-price>价格加载中</b>，先预览再购买 · 结果只保存在本机</p>
-      <details class="cover-sample">
-        <summary>看一个简单样例</summary>
-        <p><b>你的自述：</b>做过客服，日常处理客户投诉，也整理过常见问题 FAQ。</p>
-        <p><b>对照目标岗位（以「客户成功 / 售后支持」为例）：</b>投诉处理可以对应沟通与情绪安抚，FAQ 整理可以对应流程沉淀与文档能力；这些是能写进简历的真实经历，还需要补充你实际负责的范围与具体做法。</p>
-        <p class="note">这是写法示例，不是真实成功案例；我们不会替你编造业绩数字，也不承诺就业结果。</p>
-      </details>
-      <p class="cover-last" id="cover-last" hidden>上一次的你：<b id="cover-last-name"></b></p>
-      <p class="cover-legal">职业方向建议需结合真实招聘要求核实，不构成就业承诺。免费结果可直接查看，付费内容的价格以下单页与支付页显示为准。<br /><a href="/legal.html#terms" target="_blank" rel="noopener">用户协议</a> · <a href="/legal.html#privacy" target="_blank" rel="noopener">隐私政策</a></p>
+      <header class="site-header">
+        <a class="wordmark" href="/" aria-label="职业重启首页"><span class="brand-symbol" aria-hidden="true">↗</span>职业重启<span class="brand-en">RE:START</span></a>
+        <nav aria-label="主导航"><a href="/guide/">岗位图鉴</a><a href="/restore.html">我的报告 <span aria-hidden="true">↗</span></a></nav>
+      </header>
+      <div class="cover-hero">
+        <div class="cover-copy">
+          <p class="cover-kicker"><span></span> 给职业的下一程，一个新起点</p>
+          <h1 class="cover-title">下一步，<br>走向更<span class="title-em">适合你</span><br class="desktop-break"><span class="title-ending">的工作。</span></h1>
+          <p class="cover-sub">你走过的路，不会白走。<br>从已有经历和现实条件出发，<br class="mobile-break">发现值得尝试的职业方向。</p>
+          <div class="cover-facts"><span><b>14</b> 项梳理</span><span><b>3</b> 分钟左右</span><span>免费查看方向</span></div>
+          <button id="btn-start" class="btn btn-primary btn-lg">开始梳理 <span class="arr" aria-hidden="true">↗</span></button>
+          <p class="cover-promise">无需注册 · 按真实情况选择即可</p>
+          <p class="cover-last" id="cover-last" hidden>上次的探索还在：<b id="cover-last-name"></b> →</p>
+        </div>
+        <div class="journey-visual" role="img" aria-label="从已有经验出发，发现候选方向，再用行动验证的路线图">
+          <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+          <span class="visual-topline">YOUR NEXT CHAPTER</span>
+          <svg class="journey-path" viewBox="0 0 480 450" fill="none" aria-hidden="true"><path d="M90 335C25 272 85 196 188 225S412 299 388 165C374 89 255 123 260 58" stroke="#FFFDF7" stroke-width="52" stroke-linecap="round"/><path d="M90 335C25 272 85 196 188 225S412 299 388 165C374 89 255 123 260 58" stroke="#8CAD9E" stroke-width="2" stroke-dasharray="5 10" stroke-linecap="round"/><circle cx="90" cy="335" r="9" fill="#28584A"/><path d="M250 68L260 53L270 68" stroke="#28584A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M322 362V300M322 334C297 333 290 315 292 299C310 300 322 312 322 334ZM322 320C346 318 353 300 351 284C332 285 322 299 322 320Z" stroke="#456B57" stroke-width="3" fill="#B8CCAA"/><path d="M316 365H330" stroke="#456B57" stroke-width="3" stroke-linecap="round"/></svg>
+          <div class="journey-note note-experience"><span class="note-icon">01</span><div><small>从这里出发</small><strong>你积累的经验</strong><span>经历 · 技能 · 现实条件</span></div></div>
+          <div class="journey-note note-direction"><span class="note-icon">02</span><div><small>发现可能性</small><strong>值得尝试的方向</strong><span>稳健 / 成长 / 探索</span></div><span class="note-arrow">↗</span></div>
+          <div class="journey-note note-action"><span class="note-check">✓</span><div><strong>下一步，具体可行</strong><span>用 7 天行动，验证一个方向</span></div></div>
+          <div class="visual-caption"><span>每一段经历，都可以是新的起点。</span><span>✳</span></div>
+        </div>
+      </div>
+      <div class="cover-bottom">
+        <div class="steps-heading"><span class="section-eyebrow">HOW IT WORKS</span><h2>不用想清楚一切，<br>先看清下一步。</h2></div>
+        <ol class="cover-steps"><li><span>01</span><div><h3>梳理当下</h3><p>把经验、偏好与现实限制放在一起。</p></div></li><li><span>02</span><div><h3>比较方向</h3><p>看见推荐依据，也了解需要确认的条件。</p></div></li><li><span>03</span><div><h3>小步验证</h3><p>补充真实经历，免费预览你的行动材料。</p></div></li></ol>
+      </div>
+      <details class="cover-sample"><summary><span>一段普通经历，也有可以带走的能力。</span><span>看看样例 <i>＋</i></span></summary><div class="sample-grid"><div><small>原本的经历</small><p>“做过客服，处理客户投诉，也整理过常见问题 FAQ。”</p></div><div><small>值得继续挖掘</small><p>投诉处理 → 沟通与问题解决<br>FAQ 整理 → 信息归纳与文档沉淀</p><p class="sample-note">仅作写法示例。实际能力与岗位要求仍需验证，不虚构业绩。</p></div></div></details>
+      <footer class="cover-footer"><div><span class="footer-brand">职业重启</span><p>免费查看方向；行动包 <b data-price>价格加载中</b>，先预览再决定。</p></div><div class="footer-tools"><button id="btn-import-draft" type="button">导入诊断备份</button><input id="import-draft-input" type="file" accept="application/json" hidden><a href="/legal.html#terms">服务说明</a><a href="/legal.html#privacy">隐私说明</a></div><p class="cover-legal">作答与经历保存在本机。职业建议用于探索，请结合真实招聘要求核实，不构成就业承诺。</p></footer>
     </section>
 
     <!-- ============ 答题 ============ -->
@@ -96,6 +103,7 @@
         <ol id="progress-dots" class="dots" aria-hidden="true"></ol>
         <p class="quiz-stage" id="quiz-stage">第 1 / 14 项</p>
       </header>
+      <p class="quiz-intro">先了解当下的你<span>没有标准答案，真实就好。</span></p>
       <div id="q-panel" class="q-panel"><!-- 由 JS 渲染 --></div>
     </section>
 
@@ -140,6 +148,6 @@
   <div id="toast" class="toast" aria-live="polite"></div>
 
   <script src="./js/data.js?v=36"></script>
-  <script src="./js/app.js?v=54"></script>
+  <script src="./js/app.js?v=55"></script>
 </body>
 </html>
